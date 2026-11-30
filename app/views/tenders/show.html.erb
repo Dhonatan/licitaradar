@@ -11,7 +11,7 @@
     </p>
     <h1><%= object %></h1>
     <p class="muted">
-      <%= @tender.agency_name %>
+      <%= agency_link(@tender) %>
       <% if (location = tender_location(@tender)) %>· <%= location %><% end %>
     </p>
   </header>
@@ -53,7 +53,7 @@
       "Encerramento das propostas" => date_time_br(@tender.proposals_close_at),
       "Publicado no PNCP" => date_time_br(@tender.published_at),
       "Atualizado no PNCP" => date_time_br(@tender.source_updated_at),
-      "Órgão" => @tender.agency_name,
+      "Órgão" => (agency_link(@tender) if @tender.agency_name.present?),
       "CNPJ do órgão" => format_cnpj(@tender.agency_cnpj),
       "Esfera / poder" => agency_scope(@tender),
       "Unidade compradora" => [ @tender.unit_code, @tender.unit_name ].compact_blank.join(" — ").presence,

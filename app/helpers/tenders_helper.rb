@@ -86,9 +86,23 @@ module TendersHelper
     tender.modality_name.presence || (Pncp::Modalities.name_for(tender.modality_id) if tender.modality_id)
   end
 
+  # The agency name linked to its page (/orgaos/:cnpj); plain text without a valid CNPJ.
+  # Links leave the "results" Turbo Frame.
+  def agency_link(tender, **options)
+    name = tender.agency_name.presence || "Órgão não informado"
+    cnpj = Agency.normalize_cnpj(tender.agency_cnpj)
+    return name unless Agency.valid_cnpj?(cnpj)
+
+    link_to name, agency_path(cnpj), data: { turbo_frame: "_top" }, **options
+  end
+
   # "Municipal · Executivo"
   def agency_scope(tender)
-    [ SPHERES[tender.agency_sphere], POWERS[tender.agency_power] ].compact.join(" · ").presence
+    sphere_and_power(tender.agency_sphere, tender.agency_power)
+  end
+
+  def sphere_and_power(sphere, power)
+    [ SPHERES[sphere], POWERS[power] ].compact.join(" · ").presence
   end
 
   # "00000000000191" => "00.000.000/0001-91"

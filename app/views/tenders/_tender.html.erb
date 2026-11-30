@@ -8,7 +8,7 @@
     <%= link_to card_title, tender_path(tender), data: { turbo_frame: "_top" } %>
   </h2>
   <p class="muted">
-    <%= tender.agency_name %>
+    <%= agency_link(tender) %>
     <% if (location = tender_location(tender)) %>· <%= location %><% end %>
   </p>
   <p class="tender-card__value"><%= tender_value(tender) %></p>

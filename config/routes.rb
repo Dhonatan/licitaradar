@@ -21,6 +21,9 @@ Rails.application.routes.draw do
       resource :note, only: %i[ show edit update ], module: :watches
     end
   end
+  # Public agency pages ("órgãos"), by CNPJ digits.
+  get "orgaos/:cnpj" => "agencies#show", as: :agency, constraints: { cnpj: /\d{14}/ }
+
   # "Minhas licitações": the watched tenders.
   resources :watches, only: :index, path: "minhas-licitacoes"
   # Secret iCalendar feed of the watched deadlines, and the button that replaces its token.

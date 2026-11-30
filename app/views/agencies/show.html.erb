@@ -1,0 +1,47 @@
+<% location = [ @agency.city, @agency.state ].compact_blank.join("/").presence %>
+<% content_for :title, "Licitações abertas de #{@agency.name.truncate(80)} — LicitaRadar" %>
+<% content_for :meta_description, "#{@agency.name} (CNPJ #{format_cnpj(@agency.cnpj)}): " \
+     "#{pluralize(@totals.open_count, "licitação aberta", plural: "licitações abertas")} para propostas no PNCP, com prazos e valores estimados." %>
+
+<article class="agency">
+  <header>
+    <p class="eyebrow">Órgão público<%= " · #{sphere_and_power(@agency.sphere, @agency.power)}" if sphere_and_power(@agency.sphere, @agency.power) %></p>
+    <h1 class="page-title"><%= @agency.name %></h1>
+    <p class="muted">
+      CNPJ <%= format_cnpj(@agency.cnpj) %>
+      <% if location %>· <%= location %><% end %>
+    </p>
+  </header>
+
+  <section class="stats" aria-label="Números do órgão">
+    <div class="stat" id="agency-open">
+      <span class="stat__value"><%= number_with_delimiter(@totals.open_count, delimiter: ".") %></span>
+      <span class="stat__label"><%= @totals.open_count == 1 ? "licitação aberta para propostas" : "licitações abertas para propostas" %></span>
+    </div>
+    <div class="stat" id="agency-value">
+      <span class="stat__value"><%= brl(@totals.open_value) %></span>
+      <span class="stat__label">estimados nas licitações abertas (sem contar as de valor sigiloso)</span>
+    </div>
+    <div class="stat" id="agency-closing">
+      <span class="stat__value"><%= number_with_delimiter(@totals.closing_this_week, delimiter: ".") %></span>
+      <span class="stat__label">encerram nos próximos 7 dias</span>
+    </div>
+    <div class="stat" id="agency-known">
+      <span class="stat__value"><%= number_with_delimiter(@totals.known_count, delimiter: ".") %></span>
+      <span class="stat__label">licitações deste órgão no LicitaRadar, abertas ou encerradas</span>
+    </div>
+  </section>
+
+  <h2>Licitações abertas</h2>
+  <% if @tenders.any? %>
+    <ol class="tender-list">
+      <%= render partial: "tenders/tender", collection: @tenders, locals: { watched_tender_ids: @watched_tender_ids } %>
+    </ol>
+    <%= render "shared/page_links", page: @page, total_pages: @total_pages, path: ->(page) { agency_path(@agency, page: (page if page > 1)) } %>
+  <% else %>
+    <div class="empty-state">
+      <p>Nenhuma licitação deste órgão está aberta para propostas no momento.</p>
+      <p class="muted"><%= link_to "Buscar outras licitações abertas", tenders_path %></p>
+    </div>
+  <% end %>
+</article>

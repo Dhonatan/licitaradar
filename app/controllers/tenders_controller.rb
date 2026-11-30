@@ -48,13 +48,6 @@ class TendersController < ApplicationController
       request.format.csv?
     end
 
-    # The tenders of the page the signed-in user watches (one query), for the "Acompanhar" buttons.
-    def watched_tender_ids(tenders)
-      return Set.new unless authenticated?
-
-      Current.user.watches.where(tender_id: tenders.map(&:id)).pluck(:tender_id).to_set
-    end
-
     # Lists also accept a comma-separated string (?states=PE,PB), see Tenders::Search.
     def search_params
       params.permit(:q, :niche, :min_value, :max_value, :closing_within, :sort, :page, :states, :modality_ids,

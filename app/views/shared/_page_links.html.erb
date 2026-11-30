@@ -1,0 +1,12 @@
+<%# Previous/next links. Locals: page, total_pages, path (a proc: page number => URL). %>
+<% if total_pages > 1 %>
+  <nav class="pagination" aria-label="Paginação">
+    <% if page > 1 %>
+      <%= link_to "← Anterior", path.call(page - 1), rel: "prev" %>
+    <% end %>
+    <span>Página <%= page %> de <%= total_pages %></span>
+    <% if page < total_pages %>
+      <%= link_to "Próxima →", path.call(page + 1), rel: "next" %>
+    <% end %>
+  </nav>
+<% end %>
