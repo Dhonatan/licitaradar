@@ -76,7 +76,7 @@ class TenderUrlsTest < ActionDispatch::IntegrationTest
     get api_v1_tender_path(@tender.to_param), headers: headers
 
     assert_response :success
-    assert_equal "http://www.example.com/api/v1/tenders/#{@tender.id}", response.parsed_body.dig("links", "self")
-    assert_equal "http://www.example.com#{tender_path(@tender)}", response.parsed_body.dig("links", "page")
+    assert_equal "http://www.example.com/api/v1/tenders/#{@tender.id}", response.parsed_body.dig("data", "links", "self")
+    assert_equal "http://www.example.com#{tender_path(@tender)}", response.parsed_body.dig("data", "links", "page")
   end
 end
