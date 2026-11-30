@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -270,6 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_150000) do
     t.datetime "details_requested_at"
     t.text "items_text"
     t.virtual "searchable", type: :tsvector, as: "(setweight(to_tsvector('portuguese'::regconfig, translate(((((((COALESCE(object_description, ''::text) || ' '::text) || COALESCE(additional_info, ''::text)) || ' '::text) || (COALESCE(agency_name, ''::character varying))::text) || ' '::text) || (COALESCE(unit_name, ''::character varying))::text), 'áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ'::text, 'aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN'::text)), 'A'::\"char\") || setweight(to_tsvector('portuguese'::regconfig, translate(COALESCE(items_text, ''::text), 'áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ'::text, 'aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN'::text)), 'D'::\"char\"))", stored: true
+    t.index ["agency_cnpj"], name: "index_tenders_on_agency_cnpj"
     t.index ["modality_id"], name: "index_tenders_on_modality_id"
     t.index ["pncp_control_number"], name: "index_tenders_on_pncp_control_number", unique: true
     t.index ["proposals_close_at"], name: "index_tenders_on_proposals_close_at"
