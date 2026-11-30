@@ -224,3 +224,16 @@ input[type="email"], input[type="password"], input[type="number"] {
 .landing-directory { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .landing-directory h2 { font-size: 1.05rem; }
 .link-cloud { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.9375rem; }
+
+/* Public statistics */
+.stats-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1.5rem; font-size: 0.9375rem; }
+.stats-table caption { text-align: left; color: var(--muted); font-size: 0.875rem; padding: 0 0 0.5rem; }
+.stats-table th, .stats-table td { padding: 0.45rem 0.75rem; border-top: 1px solid var(--line); text-align: left; }
+.stats-table thead th { font-size: 0.8125rem; color: var(--muted); border-top: 0; }
+.stats-table tbody th { font-weight: 600; }
+.stats-table .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats-table__bar { width: 35%; }
+.stat-bar { display: block; width: 100%; height: 0.75rem; }
+.stat-bar rect { fill: var(--accent); }
+.site-footer__links { margin: 0 0 0.5rem; }
+@media (max-width: 600px) { .stats-table__bar { display: none; } }

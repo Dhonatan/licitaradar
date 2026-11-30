@@ -1,0 +1,23 @@
+<%# Locals: caption, rows (hashes with :count and :value), label_header, label (proc: row => label HTML). %>
+<% max = rows.map { |row| row[:count] }.max.to_i %>
+<table class="stats-table">
+  <caption><%= caption %></caption>
+  <thead>
+    <tr>
+      <th scope="col"><%= label_header %></th>
+      <th scope="col" class="numeric">Licitações</th>
+      <th scope="col" class="stats-table__bar"><span class="visually-hidden">Gráfico</span></th>
+      <th scope="col" class="numeric">Valor estimado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% rows.each do |row| %>
+      <tr>
+        <th scope="row"><%= label.call(row) %></th>
+        <td class="numeric"><%= count_br(row[:count]) %></td>
+        <td class="stats-table__bar"><%= stat_bar(row[:count], max) %></td>
+        <td class="numeric"><%= brl(row[:value]) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

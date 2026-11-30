@@ -1,0 +1,62 @@
+<% stats = @statistics %>
+<% content_for :title, "Estatísticas das licitações abertas no Brasil — LicitaRadar" %>
+<% content_for :meta_description, "#{count_br(stats[:open_count])} licitações abertas para propostas no PNCP: " \
+     "quantidade e valor estimado por estado, modalidade e nicho, e os prazos que encerram nos próximos 7 dias." %>
+
+<article class="statistics">
+  <header>
+    <p class="eyebrow">Estatísticas</p>
+    <h1 class="page-title">Licitações abertas no Brasil em números</h1>
+    <p class="lead">
+      Um retrato das licitações publicadas no Portal Nacional de Contratações Públicas (PNCP) que estão recebendo
+      propostas. Os valores somam as estimativas divulgadas pelos órgãos; as licitações de orçamento sigiloso entram
+      na contagem, mas não na soma.
+    </p>
+    <p class="muted small" id="statistics-generated-at">
+      Atualizado uma vez por dia. Dados de <time datetime="<%= stats[:generated_at].iso8601 %>"><%= date_time_br(stats[:generated_at]) %></time>.
+    </p>
+  </header>
+
+  <section class="stats" aria-label="Totais">
+    <div class="stat" id="statistics-open">
+      <span class="stat__value"><%= count_br(stats[:open_count]) %></span>
+      <span class="stat__label">licitações abertas para propostas</span>
+    </div>
+    <div class="stat" id="statistics-value">
+      <span class="stat__value"><%= brl(stats[:open_value]) %></span>
+      <span class="stat__label">em valor estimado</span>
+    </div>
+    <div class="stat" id="statistics-closing">
+      <span class="stat__value"><%= count_br(stats[:closing_this_week]) %></span>
+      <span class="stat__label">encerram nos próximos 7 dias</span>
+    </div>
+  </section>
+
+  <section id="statistics-closing-days">
+    <h2>Prazos de propostas nos próximos 7 dias</h2>
+    <%= render "statistics/table", caption: "Licitações abertas que encerram em cada dia", rows: stats[:closing_days],
+               label_header: "Dia", label: ->(row) { row[:date] == Date.current ? "hoje (#{short_day(row[:date])})" : short_day(row[:date]) } %>
+  </section>
+
+  <section id="statistics-states">
+    <h2>Por estado</h2>
+    <%= render "statistics/table", caption: "Licitações abertas por estado do órgão comprador", rows: stats[:states],
+               label_header: "Estado", label: ->(row) { link_to(row[:name], state_path(row[:code].downcase)) } %>
+  </section>
+
+  <section id="statistics-modalities">
+    <h2>Por modalidade</h2>
+    <% if stats[:modalities].any? %>
+      <%= render "statistics/table", caption: "Licitações abertas por modalidade de contratação", rows: stats[:modalities],
+                 label_header: "Modalidade", label: ->(row) { link_to(row[:name], tenders_path(modality_ids: [ row[:id] ])) } %>
+    <% else %>
+      <p class="muted">Nenhuma licitação aberta no momento.</p>
+    <% end %>
+  </section>
+
+  <section id="statistics-niches">
+    <h2>Por nicho</h2>
+    <%= render "statistics/table", caption: "Licitações abertas por nicho (uma licitação pode estar em mais de um)", rows: stats[:niches],
+               label_header: "Nicho", label: ->(row) { link_to(row[:name], niche_path(row[:slug])) } %>
+  </section>
+</article>

@@ -25,6 +25,9 @@ Rails.application.routes.draw do
   get "licitacoes/:uf" => "states#show", as: :state, constraints: { uf: /[a-zA-Z]{2}/ }
   get "nichos/:slug" => "niches#show", as: :niche
 
+  # Public statistics of the open tenders, computed once a day.
+  get "estatisticas" => "statistics#show", as: :statistics
+
   # Public agency pages ("órgãos"), by CNPJ digits.
   get "orgaos/:cnpj" => "agencies#show", as: :agency, constraints: { cnpj: /\d{14}/ }
 
