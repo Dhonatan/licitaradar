@@ -1,5 +1,6 @@
 <% object = @tender.object_description.presence || "Objeto não informado" %>
 <% content_for :title, "#{object.truncate(70)} — LicitaRadar" %>
+<% content_for :meta_description, tender_meta_description(@tender) %>
 
 <p class="back-link"><%= link_to "← Voltar para a busca", tenders_path %></p>
 

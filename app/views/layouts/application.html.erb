@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
   <head>
-    <title><%= content_for(:title) || "LicitaRadar — licitações abertas para o seu nicho" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="description" content="Encontre licitações públicas abertas no PNCP que combinam com o seu negócio.">
+    <meta name="description" content="<%= meta_description %>">
+    <% if meta_robots %><meta name="robots" content="<%= meta_robots %>"><% end %>
+    <link rel="canonical" href="<%= canonical_url %>">
+    <%= open_graph_tags %>
+    <meta name="twitter:card" content="summary">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>

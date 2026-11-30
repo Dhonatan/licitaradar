@@ -96,6 +96,17 @@ module TendersHelper
     link_to name, agency_path(cnpj), data: { turbo_frame: "_top" }, **options
   end
 
+  # "Pregão - Eletrônico de Prefeitura X (Recife/PE): <object>. Propostas até 30/11/2026 às 10:00.
+  # Valor estimado: R$ 1.000,00."
+  def tender_meta_description(tender)
+    origin = [ tender_modality(tender), (" de #{tender.agency_name}" if tender.agency_name.present?) ].compact.join
+    origin += " (#{tender_location(tender)})" if tender_location(tender)
+    parts = [ "#{origin.presence || "Licitação"}: #{tender.object_description.presence || "objeto não informado"}".squish.truncate(200, separator: " ") ]
+    parts << "Propostas até #{date_time_br(tender.proposals_close_at)}." if tender.proposals_close_at
+    parts << "Valor estimado: #{brl(tender.estimated_value)}." unless tender.confidential_value?
+    parts.map { |part| part.end_with?(".", "…", "...") ? part : "#{part}." }.join(" ")
+  end
+
   # "Municipal · Executivo"
   def agency_scope(tender)
     sphere_and_power(tender.agency_sphere, tender.agency_power)

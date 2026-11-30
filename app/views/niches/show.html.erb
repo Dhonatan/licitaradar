@@ -1,7 +1,7 @@
 <% keywords = @niche.include_keywords.first(6) %>
 <% content_for :title, "Licitações de #{@niche.name} abertas — LicitaRadar" %>
 <% content_for :meta_description, "#{pluralize(@totals.open_count, "licitação aberta", plural: "licitações abertas")} " \
-     "de #{@niche.name} no PNCP: #{@niche.description.presence || keywords.join(", ")}." %>
+     "de #{@niche.name} no PNCP: #{@niche.description.to_s.delete_suffix(".").presence || keywords.join(", ")}." %>
 
 <article class="landing">
   <header>

@@ -1,4 +1,7 @@
 <% content_for :title, "Buscar licitações abertas — LicitaRadar" %>
+<% content_for :meta_description, "Busque licitações abertas para propostas no PNCP por palavra-chave, nicho, estado, modalidade, valor e prazo." %>
+<%# Filtered and paginated results are endless variations of the landing pages: keep them out of search engines. %>
+<% content_for :robots, "noindex, follow" if @search.filtered? || @search.page > 1 %>
 
 <h1 class="page-title">Licitações abertas</h1>
 

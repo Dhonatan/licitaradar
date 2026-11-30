@@ -23,6 +23,9 @@ Rails.application.configure do
 
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "example.com"), protocol: "https" }
 
+  # Canonical links, sitemaps and robots.txt point to this host (see ApplicationController#public_base_url).
+  config.x.public_base_url = "https://#{ENV["APP_HOST"]}" if ENV["APP_HOST"].present?
+
   # Password resets and the daily digest go out through any SMTP provider
   # (SMTP_ADDRESS, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD; see .env.example).
   if ENV["SMTP_ADDRESS"].present?
