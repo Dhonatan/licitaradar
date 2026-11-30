@@ -136,8 +136,12 @@ jobs:
           for i in $(seq 1 60); do curl --silent --fail http://localhost:3000/up && break; sleep 1; done
           curl --silent --fail --output /dev/null http://localhost:3000/up
           curl --silent --fail --output /dev/null http://localhost:3000/
-          curl --silent --fail --output /dev/null "http://localhost:3000/tenders?q=publicidade"
-          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/tenders/0)" = "404"
+          curl --silent --fail --output /dev/null "http://localhost:3000/licitacoes?q=publicidade"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/licitacoes/0)" = "404"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/tenders/0)" = "301"
+          for path in /licitacoes/pe /nichos/eventos /estatisticas /sitemap.xml /sitemaps/paginas.xml /robots.txt; do
+            curl --silent --fail --output /dev/null "http://localhost:3000$path"
+          done
           # Solid Queue runs inside Puma (SOLID_QUEUE_IN_PUMA=1) and registers its processes.
           for i in $(seq 1 20); do
             docker exec app ./bin/rails runner 'exit(SolidQueue::Process.any? ? 0 : 1)' && queue_ok=1 && break
