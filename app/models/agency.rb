@@ -6,8 +6,6 @@
 #   agency.open_tenders                       # => relation of its tenders open for proposals
 #   agency.totals.open_count
 class Agency
-  Totals = Data.define(:open_count, :open_value, :closing_this_week, :known_count)
-
   attr_reader :cnpj, :name, :sphere, :power, :city, :state
 
   class << self
@@ -60,12 +58,14 @@ class Agency
     tenders.open_for_proposals
   end
 
+  # Tenders::Totals of the open tenders.
   def totals
-    @totals ||= begin
-      open_count, open_value = open_tenders.pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(estimated_value), 0)"))
-      Totals.new(open_count: open_count, open_value: open_value, closing_this_week: tenders.closing_within(7).count,
-                 known_count: tenders.count)
-    end
+    @totals ||= Tenders::Totals.of(open_tenders)
+  end
+
+  # Every tender of the agency in the database, open or closed.
+  def known_count
+    @known_count ||= tenders.count
   end
 
   def to_param

@@ -1,0 +1,31 @@
+<% keywords = @niche.include_keywords.first(6) %>
+<% content_for :title, "Licitações de #{@niche.name} abertas — LicitaRadar" %>
+<% content_for :meta_description, "#{pluralize(@totals.open_count, "licitação aberta", plural: "licitações abertas")} " \
+     "de #{@niche.name} no PNCP: #{@niche.description.presence || keywords.join(", ")}." %>
+
+<article class="landing">
+  <header>
+    <p class="eyebrow">Licitações por nicho</p>
+    <h1 class="page-title">Licitações de <%= @niche.name %></h1>
+    <p class="lead">
+      <% if @niche.description.present? %><%= @niche.description %><% end %>
+      Reunimos as licitações abertas no Portal Nacional de Contratações Públicas (PNCP) que falam em
+      <%= keywords.map { |keyword| "“#{keyword}”" }.join(", ") %> e outros termos do nicho, em todo o Brasil,
+      ordenadas pelo prazo de propostas.
+    </p>
+  </header>
+
+  <%= render "landing_pages/totals", totals: @totals %>
+
+  <div class="actions">
+    <%= link_to "Filtrar estas licitações", tenders_path(niche: @niche.slug), class: "button" %>
+    <%= link_to "Receber alertas por e-mail", new_saved_search_path(niche: @niche.slug), class: "button button--secondary" %>
+  </div>
+
+  <h2>Prazos mais próximos</h2>
+  <%= render "landing_pages/tenders", search: @search, watched_tender_ids: @watched_tender_ids,
+             path: ->(page) { niche_path(@niche, page: (page if page > 1)) },
+             empty_message: "Nenhuma licitação de #{@niche.name} está aberta para propostas no momento." %>
+
+  <%= render "landing_pages/directory", current_state: nil, current_niche: @niche %>
+</article>

@@ -23,8 +23,16 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "form[action=?][method=get] input[type=search][name=q]", tenders_path
     Niche.all.each do |niche|
-      assert_select ".niche-shortcuts a[href=?]", tenders_path(niche: niche.slug), text: niche.name
+      assert_select ".niche-shortcuts a[href=?]", niche_path(niche), text: niche.name
     end
+  end
+
+  test "home links to the landing page of every state and niche" do
+    get root_path
+
+    assert_select ".landing-directory a[href=?]", state_path("pe"), text: "Pernambuco"
+    assert_select ".landing-directory a[href^='/licitacoes/']", BrazilianStates::ALL.size
+    assert_select ".landing-directory a[href^='/nichos/']", Niche.all.size
   end
 
   test "home shows open tenders, closing this week and last sync" do

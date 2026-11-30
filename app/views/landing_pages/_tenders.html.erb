@@ -1,0 +1,12 @@
+<%# Locals: search (Tenders::Search), watched_tender_ids, path (a proc: page number => URL), empty_message. %>
+<% if search.results.any? %>
+  <ol class="tender-list">
+    <%= render partial: "tenders/tender", collection: search.results, locals: { watched_tender_ids: watched_tender_ids } %>
+  </ol>
+  <%= render "shared/page_links", page: search.page, total_pages: [ search.total_pages, Tenders::Search::MAX_PAGE ].min, path: path %>
+<% else %>
+  <div class="empty-state">
+    <p><%= empty_message %></p>
+    <p class="muted"><%= link_to "Buscar outras licitações abertas", tenders_path %></p>
+  </div>
+<% end %>

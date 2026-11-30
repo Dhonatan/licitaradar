@@ -218,3 +218,9 @@ input[type="email"], input[type="password"], input[type="number"] {
 .calendar-feed__url { display: block; font-size: 0.875rem; overflow-wrap: anywhere; user-select: all; background: var(--bg); padding: 0.5rem 0.75rem; border-radius: 8px; }
 .results-summary__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .page-header .actions { margin: 0; }
+
+/* Landing pages (states, niches) and agency pages */
+.landing .lead { margin-bottom: 0; }
+.landing-directory { margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.landing-directory h2 { font-size: 1.05rem; }
+.link-cloud { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.9375rem; }

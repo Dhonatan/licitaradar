@@ -1,0 +1,15 @@
+<%# Locals: totals (Tenders::Totals). %>
+<section class="stats" aria-label="Números">
+  <div class="stat" id="landing-open">
+    <span class="stat__value"><%= number_with_delimiter(totals.open_count, delimiter: ".") %></span>
+    <span class="stat__label"><%= totals.open_count == 1 ? "licitação aberta para propostas" : "licitações abertas para propostas" %></span>
+  </div>
+  <div class="stat" id="landing-value">
+    <span class="stat__value"><%= brl(totals.open_value) %></span>
+    <span class="stat__label">em valor estimado (sem contar as de valor sigiloso)</span>
+  </div>
+  <div class="stat" id="landing-closing">
+    <span class="stat__value"><%= number_with_delimiter(totals.closing_this_week, delimiter: ".") %></span>
+    <span class="stat__label">encerram nos próximos 7 dias</span>
+  </div>
+</section>

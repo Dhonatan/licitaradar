@@ -1,0 +1,31 @@
+<%# Links between the landing pages. Locals: current_state (UF or nil), current_niche (Niche or nil). %>
+<nav class="landing-directory" aria-label="Licitações por estado e por nicho">
+  <section>
+    <h2>Licitações abertas por estado</h2>
+    <ul class="link-cloud">
+      <% BrazilianStates::ALL.each do |code, name| %>
+        <li>
+          <% if code == current_state %>
+            <strong aria-current="page"><%= name %></strong>
+          <% else %>
+            <%= link_to name, state_path(code.downcase) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+  <section>
+    <h2>Licitações abertas por nicho</h2>
+    <ul class="link-cloud">
+      <% Niche.all.each do |niche| %>
+        <li>
+          <% if niche == current_niche %>
+            <strong aria-current="page"><%= niche.name %></strong>
+          <% else %>
+            <%= link_to niche.name, niche_path(niche), title: niche.description %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</nav>

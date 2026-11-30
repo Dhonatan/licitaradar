@@ -21,6 +21,10 @@ Rails.application.routes.draw do
       resource :note, only: %i[ show edit update ], module: :watches
     end
   end
+  # Public landing pages: open tenders of a state (/licitacoes/pe) and of a niche.
+  get "licitacoes/:uf" => "states#show", as: :state, constraints: { uf: /[a-zA-Z]{2}/ }
+  get "nichos/:slug" => "niches#show", as: :niche
+
   # Public agency pages ("órgãos"), by CNPJ digits.
   get "orgaos/:cnpj" => "agencies#show", as: :agency, constraints: { cnpj: /\d{14}/ }
 

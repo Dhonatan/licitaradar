@@ -16,7 +16,7 @@
 
   <ul class="niche-shortcuts" aria-label="Nichos">
     <% @niches.each do |niche| %>
-      <li><%= link_to niche.name, tenders_path(niche: niche.slug), title: niche.description %></li>
+      <li><%= link_to niche.name, niche_path(niche), title: niche.description %></li>
     <% end %>
   </ul>
 </section>
@@ -59,3 +59,5 @@
     <% end %>
   </ul>
 </section>
+
+<%= render "landing_pages/directory", current_state: nil, current_niche: nil %>

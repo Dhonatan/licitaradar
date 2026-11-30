@@ -51,14 +51,15 @@ class AgencyTest < ActiveSupport::TestCase
     assert_equal 2, totals.open_count
     assert_equal 1_000, totals.open_value
     assert_equal 1, totals.closing_this_week
-    assert_equal 3, totals.known_count
+    assert_equal 3, Agency.find(CNPJ).known_count
   end
 
   test "totals of an agency without open tenders are zero" do
     create_open_tender(proposals_close_at: 1.day.ago)
 
-    totals = Agency.find(CNPJ).totals
+    agency = Agency.find(CNPJ)
+    totals = agency.totals
 
-    assert_equal [ 0, 0, 0, 1 ], [ totals.open_count, totals.open_value, totals.closing_this_week, totals.known_count ]
+    assert_equal [ 0, 0, 0, 1 ], [ totals.open_count, totals.open_value, totals.closing_this_week, agency.known_count ]
   end
 end

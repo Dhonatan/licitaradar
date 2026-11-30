@@ -1,0 +1,36 @@
+<% content_for :title, "Licitações abertas em #{@state_name} (#{@state}) — LicitaRadar" %>
+<% content_for :meta_description, "#{pluralize(@totals.open_count, "licitação aberta", plural: "licitações abertas")} " \
+     "para propostas em #{@state_name}: prefeituras, governo estadual e órgãos federais no PNCP, com prazos e valores estimados." %>
+
+<article class="landing">
+  <header>
+    <p class="eyebrow">Licitações por estado</p>
+    <h1 class="page-title">Licitações abertas em <%= @state_name %></h1>
+    <p class="lead">
+      As licitações de prefeituras, do governo estadual e de órgãos federais em <%= @state_name %> (<%= @state %>)
+      que estão recebendo propostas agora, publicadas no Portal Nacional de Contratações Públicas (PNCP)
+      e ordenadas pelo prazo de propostas. A lista é atualizada várias vezes por dia.
+    </p>
+  </header>
+
+  <%= render "landing_pages/totals", totals: @totals %>
+
+  <div class="actions">
+    <%= link_to "Filtrar estas licitações", tenders_path(states: [ @state ]), class: "button" %>
+    <%= link_to "Receber alertas por e-mail", new_saved_search_path(states: [ @state ]), class: "button button--secondary" %>
+  </div>
+
+  <% if Niche.all.any? %>
+    <p class="muted">
+      Por nicho em <%= @state %>:
+      <%= safe_join(Niche.all.map { |niche| link_to(niche.name, tenders_path(niche: niche.slug, states: [ @state ])) }, " · ") %>
+    </p>
+  <% end %>
+
+  <h2>Prazos mais próximos</h2>
+  <%= render "landing_pages/tenders", search: @search, watched_tender_ids: @watched_tender_ids,
+             path: ->(page) { state_path(@state.downcase, page: (page if page > 1)) },
+             empty_message: "Nenhuma licitação de #{@state_name} está aberta para propostas no momento." %>
+
+  <%= render "landing_pages/directory", current_state: @state, current_niche: nil %>
+</article>
