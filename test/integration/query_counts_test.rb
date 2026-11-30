@@ -99,4 +99,31 @@ class QueryCountsTest < ActionDispatch::IntegrationTest
     assert_equal 10, response.parsed_body["data"].size
     assert_equal few, many
   end
+
+  test "the agency page runs the same queries for 1 or 25 open tenders" do
+    few = queries_with(-> { create_open_tender }) { get agency_path("00000000000191") }
+    many = queries_with(-> { 24.times { create_open_tender } }) { get agency_path("00000000000191") }
+
+    assert_select ".tender-card", 25
+    assert_equal few, many
+  end
+
+  test "the state and niche landing pages run the same queries for 1 or 25 open tenders" do
+    few = queries_with(-> { create_open_tender(object_description: "Organização de eventos") }) { get state_path("pe") }
+    many = queries_with(-> { 24.times { create_open_tender(object_description: "Organização de eventos") } }) { get state_path("pe") }
+    assert_select ".tender-card", 25
+    assert_equal few, many
+
+    get niche_path("eventos") # warm up
+    assert_equal many, count_queries { get niche_path("eventos") }
+    assert_select ".tender-card", 25
+  end
+
+  test "the tenders sitemap runs one query whatever the number of tenders" do
+    create_open_tender
+    assert_equal 1, count_queries { get "/sitemaps/licitacoes-1.xml" }
+
+    24.times { create_open_tender }
+    assert_equal 1, count_queries { get "/sitemaps/licitacoes-1.xml" }
+  end
 end
