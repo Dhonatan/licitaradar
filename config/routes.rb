@@ -12,7 +12,13 @@ Rails.application.routes.draw do
   resource :account, only: %i[ show update ]
   resource :reminder_settings, only: :update
 
-  resources :tenders, only: %i[ index show ] do
+  # Public landing pages: open tenders of a state (/licitacoes/pe) and of a niche. UFs are
+  # two letters and tender ids start with a digit, so they share /licitacoes/.
+  get "licitacoes/:uf" => "states#show", as: :state, constraints: { uf: /[a-zA-Z]{2}/ }
+  get "nichos/:slug" => "niches#show", as: :niche
+
+  # Search (/licitacoes) and tender pages (/licitacoes/42-servico-de-buffet, see Tender#to_param).
+  resources :tenders, only: %i[ index show ], path: "licitacoes", constraints: { id: /\d+(?:-[\w-]*)?/ } do
     # Documents and items, loaded into the tender page by a lazy Turbo Frame.
     get :details, on: :member
     # "Acompanhar" button. GET only sends signed-out users back to the tender after login.
@@ -21,21 +27,26 @@ Rails.application.routes.draw do
       resource :note, only: %i[ show edit update ], module: :watches
     end
   end
-  # Public landing pages: open tenders of a state (/licitacoes/pe) and of a niche.
-  get "licitacoes/:uf" => "states#show", as: :state, constraints: { uf: /[a-zA-Z]{2}/ }
-  get "nichos/:slug" => "niches#show", as: :niche
 
   # Search engines: robots.txt and XML sitemaps (sitemap index + one file per kind of page).
   get "robots.txt" => "robots#show", as: :robots, format: false
   get "sitemap.xml" => "sitemaps#index", as: :sitemap_index, format: false, defaults: { format: :xml }
   get "sitemaps/:name.xml" => "sitemaps#show", as: :sitemap, format: false, defaults: { format: :xml },
-      constraints: { name: /paginas|(orgaos|licitacoes)-[1-9]\d{0,4}/ }
+      constraints: { name: /paginas|(?:orgaos|licitacoes)-[1-9]\d{0,4}/ }
 
   # Public statistics of the open tenders, computed once a day.
   get "estatisticas" => "statistics#show", as: :statistics
 
   # Public agency pages ("órgãos"), by CNPJ digits.
   get "orgaos/:cnpj" => "agencies#show", as: :agency, constraints: { cnpj: /\d{14}/ }
+
+  # Old tender URLs (/tenders, /tenders/42, /tenders.csv?...), still in e-mails sent before
+  # November 2026, redirect permanently to /licitacoes.
+  get "tenders(/*path)", to: redirect { |path_params, request|
+    path = [ "/licitacoes", path_params[:path] ].compact.join("/")
+    path += ".#{path_params[:format]}" if path_params[:format].present?
+    request.query_string.present? ? "#{path}?#{request.query_string}" : path
+  }
 
   # "Minhas licitações": the watched tenders.
   resources :watches, only: :index, path: "minhas-licitacoes"

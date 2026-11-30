@@ -79,7 +79,7 @@ module Api
                      json["agency"])
         assert_equal({ "code" => "001", "name" => "Secretaria de Cultura" }, json["unit"])
         assert_equal({ "city" => "Exemplópolis", "state" => "PE", "ibge_code" => "2600000" }, json["location"])
-        assert_equal({ "self" => "http://www.example.com/api/v1/tenders/#{tender.id}", "page" => "http://www.example.com/tenders/#{tender.id}",
+        assert_equal({ "self" => "http://www.example.com/api/v1/tenders/#{tender.id}", "page" => "http://www.example.com/licitacoes/#{tender.to_param}",
                        "pncp" => "https://pncp.gov.br/app/editais/00000000000191/2026/7", "origin" => nil }, json["links"])
       end
 

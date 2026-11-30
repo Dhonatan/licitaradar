@@ -46,7 +46,7 @@ module Watches
       assert_equal "20261202T170000Z", event["DTEND"]
       assert_equal "20261127T130000Z", event["DTSTAMP"]
       assert_equal "Prazo: Serviço de buffet para formatura", event["SUMMARY"]
-      assert_equal "https://licitaradar.example.com/tenders/#{tender.id}", event["URL"]
+      assert_equal "https://licitaradar.example.com/licitacoes/#{tender.to_param}", event["URL"]
       assert_includes event["DESCRIPTION"], "Fim do prazo de propostas: 02/12/2026 às 14:00 (horário de Brasília)\\n"
       assert_includes event["DESCRIPTION"], "Órgão: Prefeitura de Exemplópolis"
       assert_includes event["DESCRIPTION"], "Local: Exemplópolis/PE"

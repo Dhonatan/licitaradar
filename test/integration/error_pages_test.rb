@@ -19,7 +19,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
     assert_select "h1", "Página não encontrada"
-    assert_select "a[href='/tenders']", "Buscar licitações abertas"
+    assert_select "a[href='/licitacoes']", "Buscar licitações abertas"
   end
 
   test "an unknown URL shows the friendly 404 page" do

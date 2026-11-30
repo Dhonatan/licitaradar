@@ -145,4 +145,30 @@ class TenderTest < ActiveSupport::TestCase
     tender.assign_attributes(status_id: 3, proposals_close_at: now + 3.days)
     assert_equal "closed", tender.proposals_status(now: now)
   end
+
+  test "slug_for makes a lowercase, accent-free slug cut at a word boundary" do
+    assert_equal "servico-de-buffet-para-formatura", Tender.slug_for("Serviço de BUFFET para formatura!")
+    assert_equal "", Tender.slug_for(nil)
+
+    long_object = "Contratação de empresa especializada " * 10
+    slug = Tender.slug_for(long_object)
+    assert_operator slug.length, :<=, Tender::SLUG_MAX_LENGTH
+    assert_match(/\A[a-z0-9]+(-[a-z0-9]+)*\z/, slug)
+    assert_equal "-", long_object.parameterize[slug.length], "cut at a word boundary"
+  end
+
+  test "to_param is the id followed by the slug of the object" do
+    tender = create_open_tender(object_description: "Aquisição de material de expediente")
+
+    assert_equal "#{tender.id}-aquisicao-de-material-de-expediente", tender.to_param
+    assert_equal tender, Tender.find(tender.to_param)
+    assert_equal tender, Tender.find("#{tender.id}-slug-antigo")
+  end
+
+  test "to_param is the id alone without an object, and nil before saving" do
+    tender = create_open_tender(object_description: nil)
+
+    assert_equal tender.id.to_s, tender.to_param
+    assert_nil Tender.new(object_description: "Algo").to_param
+  end
 end

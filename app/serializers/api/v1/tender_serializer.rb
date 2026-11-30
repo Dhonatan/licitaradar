@@ -48,7 +48,7 @@ module Api
             unit: { code: tender.unit_code, name: tender.unit_name },
             location: { city: tender.city, state: tender.state, ibge_code: tender.ibge_code },
             links: {
-              self: urls.api_v1_tender_url(tender),
+              self: urls.api_v1_tender_url(tender.id),
               page: urls.tender_url(tender),
               pncp: http_url(tender.pncp_url),
               origin: http_url(tender.origin_url)

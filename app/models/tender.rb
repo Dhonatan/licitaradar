@@ -9,6 +9,9 @@ class Tender < ApplicationRecord
   ACCENTED = "áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ"
   UNACCENTED = "aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN"
 
+  # Friendly URLs: /licitacoes/42-servico-de-buffet-para-formatura (see #to_param).
+  SLUG_MAX_LENGTH = 80
+
   # Documents and items are fetched on demand (Tenders::FetchDetails), not by the sync.
   DETAILS_REQUEST_INTERVAL = 10.minutes
 
@@ -40,6 +43,22 @@ class Tender < ApplicationRecord
 
   def self.fold_accents(text)
     text.to_s.tr(ACCENTED, UNACCENTED)
+  end
+
+  # "Serviço de buffet para formatura" => "servico-de-buffet-para-formatura", cut at a
+  # word boundary to at most SLUG_MAX_LENGTH characters.
+  def self.slug_for(text)
+    text.to_s.parameterize.truncate(SLUG_MAX_LENGTH, separator: "-", omission: "").delete_suffix("-")
+  end
+
+  # "42-servico-de-buffet-para-formatura". Only the id matters when finding a tender
+  # (Tender.find("42-anything") finds 42), so URLs keep working when the object changes:
+  # TendersController#show redirects them to the current slug.
+  def to_param
+    return super unless id
+
+    slug = self.class.slug_for(object_description)
+    slug.empty? ? id.to_s : "#{id}-#{slug}"
   end
 
   def open_for_proposals?

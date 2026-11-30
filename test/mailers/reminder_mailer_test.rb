@@ -24,7 +24,7 @@ class ReminderMailerTest < ActionMailer::TestCase
       assert_includes body, "Encerra amanhã"
       assert_includes body, "R$ 12.345,60"
       assert_includes body, "Valor sigiloso"
-      assert_includes body, "http://example.com/tenders/#{tender.id}"
+      assert_includes body, "http://example.com/licitacoes/#{tender.to_param}"
       assert_includes body, "http://example.com/minhas-licitacoes"
       assert_includes body, "http://example.com/account#deadline-reminders"
       assert_includes body, "3 dias antes do prazo"

@@ -26,6 +26,9 @@ class TendersController < ApplicationController
 
   def show
     @tender = Tender.find(params[:id])
+    # One URL per tender: /licitacoes/42 and outdated slugs redirect to the current one.
+    return redirect_to tender_path(@tender), status: :moved_permanently if params[:id] != @tender.to_param
+
     @watch = Current.user.watches.find_by(tender: @tender) if authenticated?
   end
 

@@ -106,7 +106,7 @@ curl -H "Authorization: Bearer $LR_TOKEN" \
       "location": { "city": "Exemplópolis", "state": "PE", "ibge_code": "2600000" },
       "links": {
         "self": "http://localhost:3000/api/v1/tenders/42",
-        "page": "http://localhost:3000/tenders/42",
+        "page": "http://localhost:3000/licitacoes/42-contratacao-de-servico-de-buffet-para-eventos-institucionais",
         "pncp": "https://pncp.gov.br/app/editais/00000000000191/2026/123",
         "origin": "https://compras.example.com/edital/123"
       }
@@ -238,7 +238,7 @@ curl -H "Authorization: Bearer $LR_TOKEN" http://localhost:3000/api/v1/saved_sea
       "links": {
         "self": "http://localhost:3000/api/v1/saved_searches/7",
         "tenders": "http://localhost:3000/api/v1/tenders?max_value=50000&niche=eventos&q=buffet&states%5B%5D=PE",
-        "page": "http://localhost:3000/tenders?max_value=50000&niche=eventos&q=buffet&states%5B%5D=PE"
+        "page": "http://localhost:3000/licitacoes?max_value=50000&niche=eventos&q=buffet&states%5B%5D=PE"
       }
     }
   ]

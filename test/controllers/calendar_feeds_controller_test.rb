@@ -16,7 +16,7 @@ class CalendarFeedsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\Ainline; filename="licitaradar.ics"/, response.headers["Content-Disposition"])
     assert_includes response.body, "BEGIN:VCALENDAR"
     assert_includes response.body, "SUMMARY:Prazo: Serviço de buffet"
-    assert_includes response.body, "URL:http://www.example.com/tenders/#{@tender.id}"
+    assert_includes response.body, "URL:http://www.example.com/licitacoes/#{@tender.to_param}"
   end
 
   test "the path ends in .ics" do

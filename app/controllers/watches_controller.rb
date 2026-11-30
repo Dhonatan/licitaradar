@@ -1,5 +1,5 @@
 # "Minhas licitações" (the tenders the user follows, also as CSV) and the "Acompanhar" button of the
-# tender page and the results (POST/DELETE /tenders/:tender_id/watch, answered with a
+# tender page and the results (POST/DELETE /licitacoes/:tender_id/watch, answered with a
 # Turbo Stream that swaps the button).
 class WatchesController < ApplicationController
   include CsvStreaming

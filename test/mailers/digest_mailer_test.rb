@@ -31,13 +31,13 @@ class DigestMailerTest < ActionMailer::TestCase
       assert_includes body, "Encerra em 3 dias"
       assert_includes body, "R$ 12.345,60"
       assert_includes body, "Valor sigiloso"
-      assert_includes body, "http://example.com/tenders/#{tender.id}"
+      assert_includes body, "http://example.com/licitacoes/#{tender.to_param}"
       assert_includes body, "Eventos"
       assert_includes body, "Locação de palco para eventos"
       assert_includes body, "http://example.com/saved_searches"
       assert_not_includes body, "E mais"
     end
-    assert_includes mail.text_part.body.to_s, "http://example.com/tenders?q=buffet&states%5B%5D=PE"
+    assert_includes mail.text_part.body.to_s, "http://example.com/licitacoes?q=buffet&states%5B%5D=PE"
   end
 
   test "daily has unsubscribe links for each search and for every alert" do

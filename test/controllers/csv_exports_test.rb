@@ -48,7 +48,7 @@ class CsvExportsTest < ActionDispatch::IntegrationTest
     rows = csv_rows
     assert_equal "Objeto", rows.first.first
     assert_equal [ "Serviço de buffet", "Serviço de buffet infantil" ], rows.drop(1).map(&:first)
-    assert_includes rows[1], "http://www.example.com/tenders/#{buffet.id}"
+    assert_includes rows[1], "http://www.example.com/licitacoes/#{buffet.to_param}"
   end
 
   test "exports are rate limited per user" do

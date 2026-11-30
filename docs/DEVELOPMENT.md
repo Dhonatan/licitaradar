@@ -147,16 +147,16 @@ If your environment cannot reach rubygems.org or pncp.gov.br:
   private `note` (plain text, 5,000 chars, blank stored as nil) and the reminder columns.
   `Watch.watch!(user, tender)` is the idempotent way to create one. `Watch` is in
   `Tenders::Archive::KEPT_WHEN_REFERENCED_BY`: watched tenders are never archived.
-- "Acompanhar" is `POST/DELETE /tenders/:tender_id/watch` (`WatchesController`), answered
+- "Acompanhar" is `POST/DELETE /licitacoes/:tender_id/watch` (`WatchesController`), answered
   with `watches/toggle.turbo_stream.erb` (swaps `dom_id(tender, :watch)` and, on the tender
   page, the note container `dom_id(tender, :watch_note)`); without Turbo it redirects back.
-  Signed-out visitors get a link to `GET /tenders/:id/watch`, which requires login and then
+  Signed-out visitors get a link to `GET /licitacoes/:id/watch`, which requires login and then
   redirects to the tender. The results page loads the watched ids of the page in one query.
 - "Minhas licitações" is `/minhas-licitacoes` (`watches_path`), ordered by
   `Watch.by_deadline` (open first by deadline, then closed, then no deadline). Status
   badges come from `Tender#proposals_status` (`open`, `closing_today`, `closed`,
   `unknown`), shared with the API.
-- Notes: `Watches::NotesController` (`/tenders/:tender_id/watch/note`, show/edit/update)
+- Notes: `Watches::NotesController` (`/licitacoes/:tender_id/watch/note`, show/edit/update)
   inside the Turbo Frame `dom_id(watch, :note)`; frame requests get the partial
   `watches/notes/_note`, plain requests a normal page and a redirect to the tender.
 - Deadline reminders: `users.deadline_reminder_days` (0 = off, 1, 3 default, 7; set on
@@ -178,7 +178,7 @@ If your environment cannot reach rubygems.org or pncp.gov.br:
   decimal comma, `dd/mm/aaaa hh:mm`, formula-looking text prefixed with `'`. The
   `CsvStreaming` concern sets the download headers and assigns the enumerator to
   `response_body` (with `Last-Modified`, so `Rack::ETag` does not buffer it). The results
-  CSV (`/tenders.csv?...`) requires login and is rate limited (20 per 10 minutes per user);
+  CSV (`/licitacoes.csv?...`) requires login and is rate limited (20 per 10 minutes per user);
   the watchlist CSV is `/minhas-licitacoes.csv`.
 
 ## JSON API

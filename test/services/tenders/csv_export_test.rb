@@ -39,7 +39,7 @@ module Tenders
       assert_equal "1234567,50", values["Valor estimado (R$)"]
       assert_equal "02/12/2026 14:00", values["Encerramento das propostas"]
       assert_equal "90012/2026", values["Número da compra"]
-      assert_equal "https://licitaradar.example.com/tenders/#{tender.id}", values["Página no LicitaRadar"]
+      assert_equal "https://licitaradar.example.com/licitacoes/#{tender.to_param}", values["Página no LicitaRadar"]
       assert_equal "https://pncp.gov.br/app/editais/00000000000191/2026/12", values["Edital no PNCP"]
       assert_not_includes header, "Nota"
     end
