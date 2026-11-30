@@ -174,19 +174,19 @@ Consultas", e.g. via web search) before writing fixtures, and keep fixtures fict
       UTF-8 with BOM so Excel opens accents correctly).
 - [x] API v1: `GET/POST/DELETE /api/v1/watches`; update `docs/API.md`.
 
-## Day 9 — Sat, Nov 28 · Public pages, SEO, stats
+## Day 9 — Sat, Nov 28 · Public pages, SEO, stats ✅
 
-- [ ] **Agency pages** `/orgaos/:cnpj`: agency name, location, open tenders, totals.
+- [x] **Agency pages** `/orgaos/:cnpj`: agency name, location, open tenders, totals.
       Link agency names everywhere.
-- [ ] **Landing pages** per state (`/licitacoes/:uf`) and per niche (`/nichos/:slug`) with
+- [x] **Landing pages** per state (`/licitacoes/:uf`) and per niche (`/nichos/:slug`) with
       their open tenders, short intro text and links between them.
-- [ ] **Public statistics** `/estatisticas`: open tenders and estimated value by state,
+- [x] **Public statistics** `/estatisticas`: open tenders and estimated value by state,
       modality and niche, closing this week, updated daily (cached), charts in plain
       HTML/CSS bars or inline SVG (no JS build).
-- [ ] SEO: per-page `<title>`/meta description, canonical URLs, Open Graph tags,
+- [x] SEO: per-page `<title>`/meta description, canonical URLs, Open Graph tags,
       `sitemap.xml` (home, landing pages, agencies, open tenders), `robots.txt`.
-- [ ] Friendly, stable tender URLs (`/licitacoes/:id-slug`) keeping old URLs working.
-- [ ] Tests for every page, the sitemap and that closed tenders are not in the sitemap.
+- [x] Friendly, stable tender URLs (`/licitacoes/:id-slug`) keeping old URLs working.
+- [x] Tests for every page, the sitemap and that closed tenders are not in the sitemap.
 
 ## Day 10 — Sun, Nov 29 · Webhooks, API completion, release v0.2.0
 

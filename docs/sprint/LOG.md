@@ -794,3 +794,106 @@ One entry per working session, newest at the bottom.
 - Rate limits and the CSV export limit count in `Rails.cache`: production still needs a
   shared cache when there is more than one host (#5).
 - Nothing moved to Day 9.
+
+## Day 9 — Sat, Nov 28 · Public pages, SEO, stats ✅
+
+**Done**
+- **Agency pages** `/orgaos/:cnpj` (14 digits): `Agency` is a plain Ruby object built from
+  the agency's tenders (name, sphere and power of the most recently updated one, the
+  city/UF where most of its tenders are), with totals (open tenders, their estimated value,
+  closing in 7 days, every tender known) and the open tenders by deadline, 25 per page,
+  with the "Acompanhar" buttons. New index on `tenders.agency_cnpj`. Agency names link to
+  the page on result cards, the tender page (header and details) and the watchlist
+  (`agency_link`, plain text without a valid CNPJ). Unknown agencies answer 404.
+- **Landing pages** `/licitacoes/:uf` (27 states, lower case; `/licitacoes/PE` redirects
+  with 301) and `/nichos/:slug` (the presets of `config/niches.yml`): intro text, totals
+  (`Tenders::Totals`), the open tenders closest to the deadline (paginated), buttons to
+  the filtered search and to create an alert, links to the niches inside the state, and a
+  directory of every state and niche (also added to the home page; the home niche
+  shortcuts now point to the niche pages).
+- **Public statistics** `/estatisticas`: totals, deadlines of the next 7 calendar days
+  (Brasília), open tenders and estimated value by state (all 27), modality and niche, each
+  as an accessible table with inline SVG bars (no JavaScript, no inline styles). Computed by
+  `Tenders::Statistics` once per Brasília date and cached as plain hashes. Linked from the
+  footer.
+- **SEO:** every public page sets its title and meta description; the layout adds the
+  canonical URL (public host + path, only `page` kept), Open Graph and `twitter:card`
+  tags, and `noindex, follow` on filtered or paginated search results. Tender pages get a
+  description with modality, agency, location, object, deadline and value.
+  `public_base_url` = `https://APP_HOST` in production. `/sitemap.xml` is a sitemap index
+  of `/sitemaps/paginas.xml`, `/sitemaps/orgaos-N.xml` (agencies with open tenders) and
+  `/sitemaps/licitacoes-N.xml` (open tenders only, 10,000 per file, `lastmod` = PNCP
+  update time). `public/robots.txt` replaced by a generated one (private pages, filtered
+  searches, exports, detail frames disallowed; `Sitemap:` line with the public host).
+- **Friendly tender URLs** `/licitacoes/:id-slug`: the search moved to `/licitacoes`,
+  `Tender#to_param` = id + slug of the object (80 chars max, cut at a word); the bare id
+  and outdated slugs redirect (301) to the current URL; every old `/tenders...` URL
+  (e-mails already sent, `/tenders.csv?...`) redirects (301) to `/licitacoes...` keeping
+  the query string. The API keeps plain ids in `links.self` and accepts slugs.
+- **Tests** for every new page (agency, states, niches, statistics, SEO tags, sitemap
+  index and files, robots.txt, redirects), that closed and non-published tenders and
+  agencies without open tenders stay out of the sitemap, and query-count guards for the
+  agency page, the landing pages and the tenders sitemap. The Docker smoke test now also
+  opens `/licitacoes/pe`, `/nichos/eventos`, `/estatisticas`, `/sitemap.xml` and
+  `/robots.txt`.
+- Docs: DEVELOPMENT.md ("Public pages and SEO"), README (features, pages, status),
+  DEPLOY.md (`APP_HOST` now also drives canonical URLs and sitemaps; submit the sitemap to
+  Search Console after deploy), API.md (page links).
+- Rails suite: 557 runs, 2806 assertions, 0 failures (497 on day 8); lib: 58 runs.
+
+**Commits**
+- `17a7114` feat: public agency pages with totals and open tenders, linked from agency names
+- `7bd3353` feat: landing pages with the open tenders of each state and niche
+- `d03da54` feat: public statistics page with open tenders by day, state, modality and niche
+- `fbfce52` feat: per-page titles, meta descriptions, canonical URLs and Open Graph tags
+- `ab34e17` feat: sitemap index with pages, agencies and open tenders, and a generated robots.txt
+- `7c27b3e` feat: friendly tender URLs at /licitacoes/:id-slug, old /tenders URLs redirect
+- `58f888d` test: query counts of the agency, landing pages and tenders sitemap
+- `ab31a78` test: read the API tender links under data
+- `03ca1d1` ci: smoke test /licitacoes and the new public pages in the Docker job
+- `b8c5e6a` docs: document the public pages, statistics, friendly URLs, sitemaps and robots.txt
+- plus this docs commit; the bot regenerated `db/schema.rb` (`c0e6de1`, agency CNPJ index)
+
+**CI**
+- One red run, fixed by the next push:
+  - `7c27b3e`: a new test read `links.self` at the top of the API response instead of
+    under `data` (test bug, fixed in `ab31a78`), and the Docker smoke test still expected
+    `/tenders/0` to answer 404 — it now redirects (301) to `/licitacoes/0`; the workflow
+    was updated in `03ca1d1`.
+- Every other run green (lib, RuboCop, Brakeman, Rails tests, Docker smoke test).
+
+**Decisions**
+- Tasks done in the plan's order; the sitemap was written before the friendly URLs and
+  picked them up through `tender_path`, with no extra change.
+- The search page itself moved to `/licitacoes` (not only tender pages) so the state pages
+  and tenders share one Portuguese prefix. Two letters = state, digits = tender id.
+- No agencies table: agency data comes from tenders (always current, nothing to sync).
+  Agencies without a 14-digit CNPJ get no page and no link.
+- Agency, state and niche pages paginate on their own URL (indexable first page); the
+  "Filtrar" button goes to the regular search. No agency filter was added to
+  `Tenders::Search` (it would change the API and saved searches) — candidate for later.
+- Statistics are refreshed **once a day** (cache key = Brasília date), as the plan says;
+  the home counters stay at 5 minutes. A niche count can include a tender also counted in
+  another niche (the table says so).
+- Sitemap index from the start (10,000 URLs per file) instead of one file: open tenders
+  plus agencies could pass the protocol's 50,000-URL limit. Closed tender pages stay
+  reachable (old links) but leave the sitemap.
+- Search results with filters or page > 1 are `noindex, follow` and `/licitacoes?` is
+  disallowed in robots.txt: the landing pages are the indexable versions.
+- Canonical/sitemap host comes from `APP_HOST` so every host serving the app (platform
+  subdomain and custom domain) points search engines to the same URLs.
+- E-mails were not changed: they already link to the tender (now the slug URL); agency
+  links in e-mails were left out to keep them short.
+- No Open Graph image yet (there is no image asset); `twitter:card` is `summary`.
+
+**Open problems / notes**
+- Not checked against a real crawler here (no network): after deploy, validate
+  `/sitemap.xml` and a few pages in Google Search Console and a link preview (WhatsApp /
+  LinkedIn) of a tender page.
+- Slugs change when the PNCP changes a tender's object; the old URL keeps working with a
+  301, so this only costs a redirect.
+- The statistics cache and the home counters live in `Rails.cache`; with several hosts
+  they are computed per host until a shared cache exists (#5).
+- Landing page intros are templates; hand-written texts per niche/state would help SEO
+  later.
+- Nothing moved to Day 10.
