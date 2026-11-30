@@ -23,7 +23,7 @@ working image.
 | --- | --- | --- |
 | `DATABASE_URL` | yes | `postgres://user:password@host:5432/licitaradar_production` |
 | `SECRET_KEY_BASE` | yes | Signs sessions, unsubscribe and password-reset tokens. `openssl rand -hex 64`. Never change it after launch (all links and sessions would break). |
-| `APP_HOST` | yes | Public host name used in e-mail links (`licitaradar.com.br`). |
+| `APP_HOST` | yes | Public host name used in e-mail links, canonical URLs, sitemaps and `robots.txt` (`licitaradar.com.br`). |
 | `MAIL_FROM` | yes | Sender, e.g. `LicitaRadar <alertas@licitaradar.com.br>`. |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | yes for e-mail | Without `SMTP_ADDRESS` no e-mail is delivered. |
 | `SOLID_QUEUE_IN_PUMA` | see below | `1` runs the jobs and the schedule inside the web process. |
@@ -76,13 +76,16 @@ time): sync at 00:30, 06:30, 12:30 and 18:30; digest at 07:00.
 1. `GET /up` returns 200 (also the health check path for the platform).
 2. Fill the database right away instead of waiting for the next scheduled sync:
    `bin/rails pncp:sync` in a one-off container/console (takes a few minutes; the PNCP is
-   slow). Then open `/tenders`.
+   slow). Then open `/licitacoes`.
 3. Open `/status` (with `STATUS_USERNAME`/`STATUS_PASSWORD`): every modality should be
    "ok" and "processos ativos" greater than 0.
 4. Create an account, request a password reset and check that the e-mail arrives
    (SMTP and `APP_HOST`). Save a search; the digest goes out the next morning at 07:00.
 5. Point an uptime monitor at `/status.json` (with basic auth): it answers 503 when the
    sync has been failing or is more than 12 hours old.
+6. Open `/robots.txt` and `/sitemap.xml`: the URLs must start with `https://APP_HOST`.
+   Submit `https://APP_HOST/sitemap.xml` in Google Search Console (and Bing Webmaster
+   Tools) so the agency, state, niche and tender pages get indexed.
 
 ## Render
 

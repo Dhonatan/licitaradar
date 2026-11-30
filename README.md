@@ -50,6 +50,12 @@ LicitaRadar handles all of that once, so users only see relevant, clean opportun
   notes on it, get an e-mail 1, 3 or 7 days before the proposals deadline (again if the
   agency moves it) and subscribe to the deadlines from Google Agenda, Outlook or Apple
   Calendar through a secret `.ics` URL.
+- **Public pages for search engines.** A page per agency (`/orgaos/:cnpj`), per state
+  (`/licitacoes/pe`) and per niche (`/nichos/eventos`) with its open tenders and totals,
+  public statistics (`/estatisticas`: open tenders and estimated value by state, modality
+  and niche, deadlines of the week, inline SVG bars), friendly tender URLs
+  (`/licitacoes/42-servico-de-buffet`), titles, descriptions, canonical and Open Graph
+  tags, a sitemap of every open tender and a generated `robots.txt`.
 - **CSV export** of search results (up to 5,000 rows) and of the watchlist, ready for Excel
   in Portuguese (UTF-8 with BOM, `;`, decimal comma).
 - **JSON API v1** with bearer tokens, for integrations and the upcoming React portal
@@ -68,8 +74,12 @@ LicitaRadar handles all of that once, so users only see relevant, clean opportun
 | Page | Path |
 | --- | --- |
 | Home (search box, niches, numbers) | `/` |
-| Results with filters | `/tenders?niche=eventos` |
-| Tender detail with deadline countdown | `/tenders/:id` |
+| Results with filters | `/licitacoes?niche=eventos` |
+| Tender detail with deadline countdown | `/licitacoes/:id-slug` |
+| Agency page | `/orgaos/:cnpj` |
+| State and niche landing pages | `/licitacoes/pe`, `/nichos/eventos` |
+| Public statistics | `/estatisticas` |
+| Sitemap (index) | `/sitemap.xml` |
 | Saved searches | `/saved_searches` |
 | Watched tenders, notes and calendar link | `/minhas-licitacoes` |
 | Daily digest e-mail (preview) | `/rails/mailers/digest_mailer/daily` |
@@ -131,6 +141,7 @@ log and report in [`docs/sprint/`](docs/sprint).
 | Accounts (sign-up, login, password reset) + saved searches + match engine | ✅ done, tested |
 | Daily e-mail alerts (one digest per user, unsubscribe links) | ✅ done, tested |
 | Watchlist, private notes, deadline reminders, calendar feed, CSV export | ✅ done, tested |
+| Public agency, state and niche pages, statistics, SEO (sitemap, canonical, Open Graph) | ✅ done, tested |
 | JSON API v1 with bearer tokens ([`docs/API.md`](docs/API.md)) | ✅ done, tested |
 | Production Docker image + deploy guide ([`docs/DEPLOY.md`](docs/DEPLOY.md)) | ✅ done, smoke-tested in CI |
 | React portal | 🗓️ planned (Phase 2) |
@@ -164,7 +175,7 @@ bin/pncp-probe          # open "Pregão Eletrônico" tenders
 bin/pncp-probe 8 PE     # open "Dispensa" tenders in Pernambuco
 ```
 
-No access to the PNCP? Load 30 fictional tenders and open http://localhost:3000/tenders:
+No access to the PNCP? Load 30 fictional tenders and open http://localhost:3000/licitacoes:
 
 ```bash
 bin/rails db:seed

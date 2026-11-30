@@ -181,6 +181,37 @@ If your environment cannot reach rubygems.org or pncp.gov.br:
   CSV (`/licitacoes.csv?...`) requires login and is rate limited (20 per 10 minutes per user);
   the watchlist CSV is `/minhas-licitacoes.csv`.
 
+## Public pages and SEO
+
+- URLs are in Portuguese. The search is `/licitacoes` and a tender is
+  `/licitacoes/:id-slug` (`Tender#to_param`, slug from the object, at most 80 chars).
+  Only the id is used to find it, so `TendersController#show` redirects (301) the bare id
+  and outdated slugs to the current URL. Old `/tenders...` URLs (sent in e-mails) redirect
+  to `/licitacoes...` in `config/routes.rb`. The API keeps plain ids in its own links.
+- State landing pages share the prefix: `/licitacoes/:uf` (two letters, lower case; upper
+  case redirects) is declared before the tender routes, whose ids must start with a digit.
+  Niche pages are `/nichos/:slug`. Both include the `LandingPage` concern: a fixed
+  `Tenders::Search` (sort by deadline, paginated), `Tenders::Totals` and the
+  `landing_pages/_directory` links to every state and niche (also on the home page).
+- `Agency` is not a table: `Agency.find(cnpj)` reads the agency from its tenders (name of
+  the most recently updated one, the city/UF where most of them are; index on
+  `tenders.agency_cnpj`). `/orgaos/:cnpj` takes the 14 digits; `agency_link(tender)` links
+  agency names everywhere (plain text without a valid CNPJ).
+- `/estatisticas`: `Tenders::Statistics.cached` computes plain hashes once per Brasília date
+  (`Rails.cache`, 1 day). Bars are inline SVG (`stat_bar`), no JavaScript or inline styles.
+- Every public page sets `content_for :title` and `content_for :meta_description`; the
+  layout builds the description, the canonical URL (public host + path, only `page` kept),
+  Open Graph tags and `meta robots` (`content_for :robots`; filtered or paginated search
+  results are `noindex, follow`). Helpers are in `ApplicationHelper`.
+- Absolute URLs for search engines use `public_base_url`: `https://APP_HOST` in production
+  (`config.x.public_base_url`), the request's base URL elsewhere.
+- `/sitemap.xml` is a sitemap index of `/sitemaps/paginas.xml` (home, statistics, states,
+  niches), `/sitemaps/orgaos-N.xml` (agencies with open tenders) and
+  `/sitemaps/licitacoes-N.xml` (open tenders only), `SitemapsController::URLS_PER_FILE`
+  (10,000) per file. `/robots.txt` is generated (`RobotsController`): it keeps private
+  pages, filtered searches, exports and detail frames out and points to the sitemap.
+  **New public pages must be added to the sitemap; new private paths to robots.txt.**
+
 ## JSON API
 
 - `Api::V1::BaseController < ActionController::API`: no cookies/CSRF; `Authorization:
