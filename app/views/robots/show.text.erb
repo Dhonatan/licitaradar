@@ -1,0 +1,22 @@
+# See https://www.robotstxt.org/robotstxt.html
+# Public pages (tenders, agencies, states, niches, statistics) may be indexed. Search
+# results with filters, exports, account pages and private links stay out.
+User-agent: *
+Disallow: /api/
+Disallow: /unsubscribe/
+Disallow: /calendario/
+Disallow: /minhas-licitacoes
+Disallow: /saved_searches
+Disallow: /api_tokens
+Disallow: /account
+Disallow: /status
+Disallow: /session
+Disallow: /registration
+Disallow: /passwords
+Disallow: /email_confirmations
+Disallow: <%= tenders_path %>?
+Disallow: /*/details
+Disallow: /*/watch
+Disallow: /*.csv
+
+Sitemap: <%= public_base_url %><%= sitemap_index_path %>

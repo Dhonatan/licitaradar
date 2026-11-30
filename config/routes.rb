@@ -25,6 +25,12 @@ Rails.application.routes.draw do
   get "licitacoes/:uf" => "states#show", as: :state, constraints: { uf: /[a-zA-Z]{2}/ }
   get "nichos/:slug" => "niches#show", as: :niche
 
+  # Search engines: robots.txt and XML sitemaps (sitemap index + one file per kind of page).
+  get "robots.txt" => "robots#show", as: :robots, format: false
+  get "sitemap.xml" => "sitemaps#index", as: :sitemap_index, format: false, defaults: { format: :xml }
+  get "sitemaps/:name.xml" => "sitemaps#show", as: :sitemap, format: false, defaults: { format: :xml },
+      constraints: { name: /paginas|(orgaos|licitacoes)-[1-9]\d{0,4}/ }
+
   # Public statistics of the open tenders, computed once a day.
   get "estatisticas" => "statistics#show", as: :statistics
 
