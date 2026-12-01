@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -304,6 +304,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.index ["user_id", "tender_id"], name: "index_watches_on_user_id_and_tender_id", unique: true
   end
 
+  create_table "webhook_deliveries", force: :cascade do |t|
+    t.bigint "webhook_endpoint_id", null: false
+    t.string "event", null: false
+    t.uuid "event_id", null: false
+    t.text "payload", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts", default: 0, null: false
+    t.integer "response_code"
+    t.text "response_body"
+    t.text "error_message"
+    t.datetime "last_attempt_at"
+    t.datetime "next_attempt_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["webhook_endpoint_id", "created_at"], name: "index_webhook_deliveries_on_webhook_endpoint_id_and_created_at"
+  end
+
+  create_table "webhook_endpoints", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "url", limit: 2000, null: false
+    t.string "description", limit: 100
+    t.string "secret", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "consecutive_failures", default: 0, null: false
+    t.datetime "disabled_at"
+    t.string "disabled_reason"
+    t.datetime "last_succeeded_at"
+    t.datetime "last_failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_webhook_endpoints_on_user_id"
+  end
+
   add_foreign_key "api_tokens", "users", on_delete: :cascade
   add_foreign_key "notifications", "saved_searches", on_delete: :cascade
   add_foreign_key "notifications", "tenders", on_delete: :cascade
@@ -319,4 +353,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
   add_foreign_key "tender_items", "tenders", on_delete: :cascade
   add_foreign_key "watches", "tenders", on_delete: :cascade
   add_foreign_key "watches", "users", on_delete: :cascade
+  add_foreign_key "webhook_deliveries", "webhook_endpoints", on_delete: :cascade
+  add_foreign_key "webhook_endpoints", "users", on_delete: :cascade
 end
