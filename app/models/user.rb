@@ -18,6 +18,8 @@ class User < ApplicationRecord
   has_many :api_tokens, dependent: :delete_all
   has_many :watches, dependent: :delete_all
   has_many :watched_tenders, through: :watches, source: :tender
+  # Outgoing webhooks (docs/WEBHOOKS.md); their deliveries go with them (foreign key cascade).
+  has_many :webhook_endpoints, dependent: :delete_all
 
   # Secret of the calendar feed URL (CalendarFeedsController); "Gerar novo link" on
   # "Minhas licitações" calls regenerate_calendar_token.

@@ -13,6 +13,9 @@ pt-BR:
       api_token:
         one: Token de API
         other: Tokens de API
+      webhook_endpoint:
+        one: Webhook
+        other: Webhooks
     attributes:
       user:
         email_address: E-mail
@@ -28,6 +31,10 @@ pt-BR:
         notify_daily: Receber alertas diários
       api_token:
         name: Nome
+      webhook_endpoint:
+        url: URL
+        description: Descrição
+        active: Ativo
     errors:
       models:
         user:

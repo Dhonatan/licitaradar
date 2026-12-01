@@ -55,6 +55,14 @@ Rails.application.routes.draw do
   resource :calendar_token, only: :create
   resources :saved_searches, except: :show
   resources :api_tokens, only: %i[ index create destroy ]
+  # Outgoing webhooks (docs/WEBHOOKS.md): endpoints with their delivery log, the test event
+  # button and a new signing secret.
+  resources :webhook_endpoints, path: "webhooks", only: %i[ index create show update destroy ] do
+    scope module: :webhook_endpoints do
+      resource :test_event, only: :create
+      resource :secret, only: :create
+    end
+  end
 
   # Unsubscribe links of the daily digest (signed token, no login).
   get "unsubscribe/:token" => "unsubscribes#show", as: :unsubscribe

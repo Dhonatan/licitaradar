@@ -6,6 +6,7 @@ module SavedSearches
   #   digest = SavedSearches::Digest.new(user)
   #   digest.sections  # => one Section per search that has something new
   #   digest.deliver   # sends the e-mail, records the notifications, moves last_notified_at
+  #                    # and sends the same matches to the user's webhooks
   class Digest
     TENDERS_PER_SEARCH = 20
 
@@ -49,8 +50,9 @@ module SavedSearches
     end
 
     # Sends the e-mail when there is something new, then records the tenders it showed (so
-    # they are never sent again for the same search) and marks every checked search as
-    # notified up to checked_at. Returns true when an e-mail was sent.
+    # they are never sent again for the same search), marks every checked search as
+    # notified up to checked_at and queues one `saved_search.matches` webhook event per
+    # section for the user's active webhooks. Returns true when an e-mail was sent.
     def deliver
       DigestMailer.daily(user, sections).deliver_now unless empty?
 
@@ -58,6 +60,7 @@ module SavedSearches
         sections.each { |section| Notification.record!(section.saved_search, section.tenders, sent_at: checked_at) }
         SavedSearch.where(id: saved_searches.map(&:id)).update_all(last_notified_at: checked_at, updated_at: Time.current)
       end
+      Webhooks::Dispatcher.saved_search_matches(user, sections, now: checked_at) unless empty?
 
       !empty?
     end

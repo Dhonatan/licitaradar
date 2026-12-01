@@ -1,0 +1,11 @@
+Olá,
+
+Desativamos o seu webhook <%= @endpoint.display_name %> (<%= @endpoint.url %>) porque as últimas <%= @endpoint.consecutive_failures %> entregas falharam, mesmo depois das novas tentativas.
+
+Enquanto ele estiver desativado, os novos resultados das suas buscas salvas continuam chegando por e-mail, mas não são enviados para esse endereço.
+
+Confira o histórico de entregas (código de resposta e erro de cada tentativa), corrija o endereço ou o servidor que recebe os eventos, envie um evento de teste e reative o webhook:
+<%= webhook_endpoint_url(@endpoint.id) %>
+
+--
+LicitaRadar
