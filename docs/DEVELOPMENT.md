@@ -226,6 +226,27 @@ If your environment cannot reach rubygems.org or pncp.gov.br:
   (`q` ↔ `query`, `niche` ↔ `niche_slug`).
 - Update `docs/API.md` with every API change.
 
+## Webhooks
+
+- Documented for users in `docs/WEBHOOKS.md`. Framework-independent parts live in
+  `lib/webhooks/` (tested by `ruby bin/test-lib`): `Signature` (HMAC-SHA256 of
+  `"<t>.<body>"`), `AddressGuard` (https only, every resolved address must be public) and
+  `HttpSender` (connects to the checked address via `Net::HTTP#ipaddr=`, no proxy, no
+  redirects, timeouts and read limits).
+- `WebhookEndpoint` (max 5 per user, secret `whsec_…`, `active`, failure streak) and
+  `WebhookDelivery` (the exact signed JSON body, status, attempts, response). Deliveries
+  have no `tender_id`, so `Tenders::Archive` ignores them; finished ones older than 30 days
+  are pruned when new ones are created.
+- `SavedSearches::Digest#deliver` → `Webhooks::Dispatcher.saved_search_matches` (one event
+  per section, same event id for every endpoint) → `DeliverWebhookJob` →
+  `WebhookDelivery#attempt!`, which re-enqueues itself with `RETRY_DELAYS` and, after the
+  last failure, calls `WebhookEndpoint#record_failure!` (turns it off at 5 in a row and
+  sends `WebhookMailer#disabled`).
+- **Tests never use DNS:** `WebhooksTestHelper` replaces `Webhooks::AddressGuard.resolver`
+  (every host is a public address except `interno.example.com` and
+  `nao-existe.example.com`); stub endpoint URLs with WebMock. `create_webhook_endpoint`
+  builds one.
+
 ## Sync reliability
 
 - Three layers of retries: `Pncp::Client` retries each request (429/5xx/network errors,
