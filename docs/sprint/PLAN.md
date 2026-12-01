@@ -188,20 +188,20 @@ Consultas", e.g. via web search) before writing fixtures, and keep fixtures fict
 - [x] Friendly, stable tender URLs (`/licitacoes/:id-slug`) keeping old URLs working.
 - [x] Tests for every page, the sitemap and that closed tenders are not in the sitemap.
 
-## Day 10 — Sun, Nov 29 · Webhooks, API completion, release v0.2.0
+## Day 10 — Sun, Nov 29 · Webhooks, API completion, release v0.2.0 ✅
 
-- [ ] **Webhooks:** per-user endpoints (URL + secret), event `saved_search.matches`
+- [x] **Webhooks:** per-user endpoints (URL + secret), event `saved_search.matches`
       sent when the digest job finds new matches (same data as the e-mail), HMAC-SHA256
       signature header, timestamp, retries with backoff (Active Job), delivery log with
       status/response code, "send test event" button, auto-disable after repeated
       failures. Block private/loopback addresses (SSRF). Docs in `docs/WEBHOOKS.md`.
-- [ ] **API completion (#3):** `PATCH /api/v1/saved_searches/:id`, `GET /api/v1/niches`,
+- [x] **API completion (#3):** `PATCH /api/v1/saved_searches/:id`, `GET /api/v1/niches`,
       `GET /api/v1/modalities`, `GET /api/v1/states`, list of tenders already notified
       for a search. Close #3.
-- [ ] **OpenAPI 3.1 spec** `docs/openapi.yaml` describing the whole API v1 + a test that
+- [x] **OpenAPI 3.1 spec** `docs/openapi.yaml` describing the whole API v1 + a test that
       every API route is documented.
-- [ ] Update `README.md`, `ROADMAP.md`, `CHANGELOG.md` (**v0.2.0**), close finished issues,
+- [x] Update `README.md`, `ROADMAP.md`, `CHANGELOG.md` (**v0.2.0**), close finished issues,
       open issues for what is left.
-- [ ] **Sprint 2 report** in `docs/sprint/REPORT-2.md` (Brazilian Portuguese): what was
+- [x] **Sprint 2 report** in `docs/sprint/REPORT-2.md` (Brazilian Portuguese): what was
       built per day, commits, test/CI numbers, what is missing or fragile, risks, next
       steps (React portal first).

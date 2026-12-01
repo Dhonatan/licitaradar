@@ -897,3 +897,107 @@ One entry per working session, newest at the bottom.
 - Landing page intros are templates; hand-written texts per niche/state would help SEO
   later.
 - Nothing moved to Day 10.
+
+## Day 10 — Sun, Nov 29 · Webhooks, API completion, release v0.2.0 ✅
+
+Unattended session (run on Dec 1). CI on `main` was green at the start (`cc8dafe`) and no
+earlier Sprint 2 task was open, so the day started with the webhooks.
+
+**Done**
+- **Webhooks** (`docs/WEBHOOKS.md`):
+  - `lib/webhooks/` (stdlib only, 24 new lib tests): `Signature` (HMAC-SHA256 of
+    `"<t>.<body>"`, header `t=…,v1=…`, verification with a 5-minute tolerance and constant
+    time compare), `AddressGuard` (https only, no credentials in the URL, every resolved
+    address must be public: loopback, private, link-local/metadata, CGNAT, multicast,
+    documentation, reserved and NAT64/6to4/Teredo ranges refused, IPv4-mapped IPv6
+    unwrapped; resolver replaceable for tests) and `HttpSender` (connects to the checked
+    address with `Net::HTTP#ipaddr=`, TLS verified against the host name, proxies ignored,
+    redirects not followed, 5 s open / 10 s read timeouts, stops reading after 64 KB or
+    20 s, keeps 2,000 bytes of the answer, never raises on network errors). The sender is
+    tested against a real local HTTP server.
+  - `webhook_endpoints` (user, URL, description, `whsec_` secret, active, failure streak,
+    disabled at/reason, last success/failure) and `webhook_deliveries` (event, event id,
+    the exact signed JSON body, status, attempts, response code/body, error, next attempt).
+    Max 5 endpoints per user; the URL is checked on save (when it changes) and again on
+    every delivery.
+  - `SavedSearches::Digest#deliver` queues one `saved_search.matches` event per section
+    (same tenders, `total_count` and `remaining_count` as the e-mail, API v1 serializers)
+    for every active endpoint (`Webhooks::Dispatcher`, `Webhooks::Events`).
+    `DeliverWebhookJob` → `WebhookDelivery#attempt!`: retries after 1 min, 5 min, 30 min,
+    2 h and 6 h (6 attempts); a refused address fails at once; the last failure counts
+    against the endpoint, and 5 in a row turn it off and send `WebhookMailer#disabled`.
+    Turning it back on (or a success) clears the streak. Finished deliveries older than 30
+    days are pruned when new ones are created.
+  - `/webhooks` page: list + create; each webhook's page shows the secret (`no-store`), the
+    last 50 deliveries with status/attempts/response/error, "Enviar evento de teste"
+    (`ping`, one attempt, does not count as a failure, rate limited 10 per 10 min),
+    "Gerar novo segredo", desativar/reativar, edit and delete. Linked from the API and saved
+    searches pages; `/webhooks` disallowed in robots.txt.
+- **API completion (#3, closed by `ad37248`):** `PATCH`/`PUT /api/v1/saved_searches/:id`
+  (partial update, same names and 422 details as POST), `GET
+  /api/v1/saved_searches/:id/notifications` (sent tenders, most recent first, paginated
+  like the tenders list), `GET /api/v1/niches`, `/api/v1/modalities` (with `competitive`)
+  and `/api/v1/states`. Pagination helpers moved to `Api::V1::BaseController`.
+- **OpenAPI 3.1** `docs/openapi.yaml`: every operation, parameter, schema and error of API
+  v1. `test/docs/openapi_test.rb` compares it with the routes in both directions and checks
+  `$ref`s, path parameters, operation ids and the 2xx/401/429 responses.
+- **Release v0.2.0:** CHANGELOG, README (features, pages, architecture, status, layout,
+  privacy), ROADMAP (Sprint 2 section, launch list, Phase 2 updated, backlog), API.md,
+  DEVELOPMENT.md ("Webhooks"). Issue #8 closed (CSV, webhooks and stats are done); new
+  issues #9 (webhook follow-ups), #10 (prefetch of documents/items), #11 (portal
+  authentication and CORS).
+- **Sprint report** in Portuguese: `docs/sprint/REPORT-2.md`.
+- Rails suite: 639 runs, 3427 assertions, 0 failures (557 on day 9); lib: 82 runs, 307
+  assertions (58 before).
+
+**Commits**
+- `0a46be3` feat: webhook signatures, SSRF address guard and HTTP sender in lib/webhooks
+- `4fec761` feat: webhook endpoints and signed saved_search.matches deliveries with retries
+- `c299fc5` feat: webhooks page with delivery log, test event, new secret and on/off switch
+- `5ff88f0` test: read the whole request body in the webhook sender's test server
+- `d065f4d` docs: webhooks guide with events, headers, signature verification and retries
+- `ad37248` feat: complete API v1 with saved search updates, sent tenders and reference lists
+- `0fc8fca` docs: OpenAPI 3.1 description of API v1, tested against the routes
+- `64da6be` docs: v0.2.0 in README, ROADMAP and CHANGELOG
+- plus this docs commit; the bot regenerated `db/schema.rb` (`40fa46a`, webhook tables)
+
+**CI**
+- One red run, fixed by the next push: `c299fc5` — only
+  `Webhooks::HttpSenderTest#test_posts_the_body_with_json_headers_and_the_extra_headers`
+  failed under `bin/rails test`: the test's tiny HTTP server kept only the first packet of
+  the request, and with WebMock loaded the body arrived in a second one. Test bug, fixed
+  in `5ff88f0`. Every other job (lib, RuboCop, Brakeman, Docker) was green on that run.
+- Every later run green.
+
+**Decisions**
+- Webhooks ride on the daily digest, as the plan says ("same data as the e-mail"): one
+  event per saved search with news, only for searches with daily alerts on. Sending
+  without the e-mail is in #9.
+- Stripe-style signature (`t=…,v1=…` over `"<t>.<body>"`) so the timestamp is signed and
+  receivers can reject replays; also `X-LicitaRadar-Timestamp` and
+  `X-LicitaRadar-Delivery` (event id, the same on every retry, for deduplication).
+- The delivery stores the body as text (not jsonb), so the logged body is byte for byte
+  what was signed.
+- Retries are re-enqueued by the delivery itself (`set(wait:)`) instead of `retry_on`:
+  the attempt count lives in the database, the schedule is explicit and testable, and a
+  job that dies does not lose it. Non-2xx answers and network errors are retried; a URL
+  that now resolves to a private address is not.
+- https only, in every environment (no exception for development: use a public tunnel).
+  The address check runs on save and on every delivery, and the connection goes to the
+  checked IP, so DNS rebinding between check and request does not work. Proxy variables
+  are ignored on purpose.
+- The secret is stored in plain text (needed to sign, shown again on the page, `no-store`);
+  encryption at rest needs Active Record encryption keys in the deploy config — in #9.
+- The test event goes out even when the webhook is off (to check a fix before turning it
+  back on) and never counts towards turning it off.
+- `PUT` on saved searches behaves like `PATCH` (partial) — Rails routes both; documented
+  as such instead of removing it.
+- Reference lists (niches, modalities, states) require a token like the rest of the API,
+  to keep one rate limit and one auth rule.
+
+**Open problems / notes**
+- Webhooks were tested with WebMock and a local server only; after the deploy (#7), point
+  one at a real receiver and check the signature with the snippets in `docs/WEBHOOKS.md`.
+- The URL check uses Ruby's `Resolv`, which can take a few seconds for a slow DNS; create
+  and update of webhooks are rate limited (20 per 10 minutes per user).
+- Sprint 2 is complete; nothing moved. Next: deploy (#7), then the React portal (#1, #11).
