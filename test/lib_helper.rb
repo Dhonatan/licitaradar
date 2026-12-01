@@ -9,6 +9,11 @@ PNCP_LIB = File.expand_path("../lib/pncp", __dir__)
   require File.join(PNCP_LIB, file)
 end
 
+WEBHOOKS_LIB = File.expand_path("../lib/webhooks", __dir__)
+%w[ signature address_guard http_sender ].each do |file|
+  require File.join(WEBHOOKS_LIB, file)
+end
+
 module PncpTestSupport
   FIXTURES = File.expand_path("fixtures/files/pncp", __dir__)
 
