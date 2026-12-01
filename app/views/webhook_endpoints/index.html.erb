@@ -1,0 +1,55 @@
+<% content_for :title, "Webhooks — LicitaRadar" %>
+
+<div class="page-header">
+  <h1 class="page-title">Webhooks</h1>
+</div>
+
+<p class="lead">
+  Receba os novos resultados das suas buscas salvas no seu sistema (CRM, planilha, bot), no mesmo momento do
+  alerta diário por e-mail: enviamos um <code>POST</code> JSON assinado para cada busca com novidades.
+  <%= link_to "Como funciona", "https://github.com/Dhonatan/licitaradar/blob/main/docs/WEBHOOKS.md", rel: "noopener", target: "_blank" %>.
+</p>
+
+<section class="card" id="new-webhook">
+  <h2>Novo webhook</h2>
+  <%= render "shared/form_errors", record: @webhook_endpoint %>
+
+  <%= form_with model: @webhook_endpoint, class: "stacked-form" do |form| %>
+    <%= render "form", form: form %>
+    <div class="form-actions">
+      <%= form.submit "Criar webhook", class: "button" %>
+    </div>
+  <% end %>
+</section>
+
+<% if @webhook_endpoints.any? %>
+  <table class="token-table" id="webhooks">
+    <thead>
+      <tr>
+        <th>Webhook</th>
+        <th>Situação</th>
+        <th>Última entrega com sucesso</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @webhook_endpoints.each do |webhook_endpoint| %>
+        <tr id="<%= dom_id(webhook_endpoint) %>">
+          <td>
+            <%= link_to webhook_endpoint.display_name, webhook_endpoint %>
+            <div class="muted small webhook-url"><%= webhook_endpoint.url %></div>
+          </td>
+          <td><%= webhook_status_badge(webhook_endpoint) %></td>
+          <td><%= webhook_endpoint.last_succeeded_at ? date_time_br(webhook_endpoint.last_succeeded_at) : "nenhuma ainda" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p class="muted small">Você pode ter até <%= WebhookEndpoint::MAX_PER_USER %> webhooks.</p>
+<% else %>
+  <p class="muted">Você ainda não tem nenhum webhook.</p>
+<% end %>
+
+<p class="muted small">
+  Os eventos levam os resultados das buscas salvas com alerta diário ligado (<%= link_to "Minhas buscas", saved_searches_path %>).
+  Para consultar dados sob demanda, use a <%= link_to "API", api_tokens_path %>.
+</p>

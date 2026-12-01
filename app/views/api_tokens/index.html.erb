@@ -8,6 +8,7 @@
   Use um token para consultar licitações e gerenciar suas buscas salvas pela API JSON
   (<code>Authorization: Bearer &lt;token&gt;</code>).
   <%= link_to "Documentação da API", "https://github.com/Dhonatan/licitaradar/blob/main/docs/API.md", rel: "noopener", target: "_blank" %>.
+  Para receber os novos resultados das buscas no seu sistema, sem consultar, use os <%= link_to "webhooks", webhook_endpoints_path %>.
 </p>
 
 <% if @created_token %>

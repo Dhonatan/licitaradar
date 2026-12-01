@@ -37,7 +37,10 @@
       </li>
     <% end %>
   </ul>
-  <p class="muted small">Você pode salvar até <%= SavedSearch::MAX_PER_USER %> buscas.</p>
+  <p class="muted small">
+    Você pode salvar até <%= SavedSearch::MAX_PER_USER %> buscas.
+    Os alertas diários também podem ir para o seu sistema por <%= link_to "webhooks", webhook_endpoints_path %>.
+  </p>
 <% else %>
   <div class="empty-state">
     <p>Você ainda não salvou nenhuma busca.</p>

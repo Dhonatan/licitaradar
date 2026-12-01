@@ -1,0 +1,93 @@
+<% content_for :title, "Webhook #{@webhook_endpoint.display_name} — LicitaRadar" %>
+
+<div class="webhooks">
+  <div class="page-header">
+    <h1 class="page-title">Webhook <%= @webhook_endpoint.description_in_database.presence || @webhook_endpoint.display_name %></h1>
+    <%= link_to "Todos os webhooks", webhook_endpoints_path, class: "button button--secondary" %>
+  </div>
+
+  <section class="card" id="webhook-status">
+    <p class="webhook-url"><strong><%= @webhook_endpoint.url_in_database %></strong> <%= webhook_status_badge(@webhook_endpoint) %></p>
+
+    <% unless @webhook_endpoint.active_in_database %>
+      <p class="webhook-alert">
+        <%= @webhook_endpoint.disabled_reason.presence || "Desativado." %>
+        <% if @webhook_endpoint.disabled_at %>(<%= date_time_br(@webhook_endpoint.disabled_at) %>)<% end %>
+        Nenhum evento é enviado enquanto ele estiver desativado.
+      </p>
+    <% end %>
+
+    <div class="actions">
+      <%= button_to "Enviar evento de teste", webhook_endpoint_test_event_path(@webhook_endpoint), class: "button" %>
+      <% if @webhook_endpoint.active_in_database %>
+        <%= button_to "Desativar", webhook_endpoint_path(@webhook_endpoint), method: :patch, params: { webhook_endpoint: { active: false } },
+                      class: "button button--secondary" %>
+      <% else %>
+        <%= button_to "Reativar", webhook_endpoint_path(@webhook_endpoint), method: :patch, params: { webhook_endpoint: { active: true } },
+                      class: "button button--secondary" %>
+      <% end %>
+      <%= button_to "Excluir", webhook_endpoint_path(@webhook_endpoint), method: :delete, class: "link-button link-button--danger",
+                    form_class: "inline-form", form: { data: { turbo_confirm: "Excluir este webhook e o histórico de entregas?" } } %>
+    </div>
+  </section>
+
+  <section class="card" id="webhook-secret">
+    <h2>Segredo de assinatura</h2>
+    <p>
+      Cada requisição traz o cabeçalho <code><%= Webhooks::Signature::HEADER %>: t=&lt;timestamp&gt;,v1=&lt;assinatura&gt;</code>,
+      um HMAC-SHA256 de <code>&lt;timestamp&gt;.&lt;corpo&gt;</code> com este segredo. Confira a assinatura antes de usar os dados.
+    </p>
+    <div class="webhook-secret">
+      <code><%= @webhook_endpoint.secret %></code>
+      <%= button_to "Gerar novo segredo", webhook_endpoint_secret_path(@webhook_endpoint), class: "link-button",
+                    form_class: "inline-form", form: { data: { turbo_confirm: "Gerar um novo segredo? O atual deixa de valer na hora." } } %>
+    </div>
+  </section>
+
+  <section class="card" id="webhook-edit">
+    <h2>Editar</h2>
+    <%= render "shared/form_errors", record: @webhook_endpoint %>
+    <%= form_with model: @webhook_endpoint, class: "stacked-form" do |form| %>
+      <%= render "form", form: form %>
+      <div class="form-actions">
+        <%= form.submit "Salvar", class: "button" %>
+      </div>
+    <% end %>
+  </section>
+
+  <section id="webhook-deliveries">
+    <h2>Últimas entregas</h2>
+    <% if @deliveries.any? %>
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>Criada em</th>
+            <th>Evento</th>
+            <th>Situação</th>
+            <th>Tentativas</th>
+            <th>Resposta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @deliveries.each do |delivery| %>
+            <tr id="<%= dom_id(delivery) %>">
+              <td><%= date_time_br(delivery.created_at) %></td>
+              <td><code><%= delivery.event %></code></td>
+              <td><%= delivery_status_badge(delivery) %></td>
+              <td><%= delivery.attempts %></td>
+              <td>
+                <%= delivery.response_code ? "HTTP #{delivery.response_code}" : "—" %>
+                <% if delivery.error_message.present? && !delivery.succeeded? %>
+                  <div class="delivery-error"><%= delivery.error_message.truncate(200) %></div>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="muted small">Mostramos as <%= WebhookEndpointsController::DELIVERIES_SHOWN %> entregas mais recentes dos últimos <%= WebhookEndpoint::DELIVERY_LOG_RETENTION.in_days.to_i %> dias.</p>
+    <% else %>
+      <p class="muted">Nenhuma entrega ainda. Envie um evento de teste para conferir a integração.</p>
+    <% end %>
+  </section>
+</div>

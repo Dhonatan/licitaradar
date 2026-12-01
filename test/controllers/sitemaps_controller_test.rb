@@ -99,6 +99,7 @@ class SitemapsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Sitemap: #{BASE_URL}/sitemap.xml"
     assert_includes response.body, "Disallow: /api/"
     assert_includes response.body, "Disallow: /minhas-licitacoes"
+    assert_includes response.body, "Disallow: /webhooks"
     assert_includes response.body, "Disallow: #{tenders_path}?"
     assert_no_match(/^Disallow: \/$/, response.body)
   end

@@ -1,0 +1,11 @@
+<%# Fields shared by the "new webhook" form (index) and the edit form (show). %>
+<div class="field">
+  <%= form.label :url, "URL que recebe os eventos" %>
+  <%= form.url_field :url, required: true, maxlength: Webhooks::AddressGuard::MAX_URL_LENGTH, placeholder: "https://seu-sistema.com.br/webhooks/licitaradar" %>
+  <p class="hint muted small">Precisa ser <code>https://</code> e acessível pela internet (endereços locais ou de rede privada não são aceitos).</p>
+</div>
+
+<div class="field">
+  <%= form.label :description, "Descrição (opcional)" %>
+  <%= form.text_field :description, maxlength: WebhookEndpoint::MAX_DESCRIPTION_LENGTH, placeholder: "Ex.: CRM comercial" %>
+</div>

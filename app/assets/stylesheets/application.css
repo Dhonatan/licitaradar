@@ -161,7 +161,7 @@ input[type="search"], input[type="text"], select {
 .stacked-form { display: grid; gap: 1rem; }
 .stacked-form .form-actions { margin-top: 0; }
 .stacked-form .hint { margin: 0; }
-input[type="email"], input[type="password"], input[type="number"] {
+input[type="email"], input[type="password"], input[type="number"], input[type="url"] {
   font: inherit; padding: 0.5rem 0.65rem; border: 1px solid var(--line); border-radius: 8px;
   background: var(--card); color: var(--ink); max-width: 100%; box-sizing: border-box;
 }
@@ -196,6 +196,16 @@ input[type="email"], input[type="password"], input[type="number"] {
 .token-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .token-table th, .token-table td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
 .token-table th { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+
+/* Webhooks */
+.webhooks { display: grid; gap: 1.25rem; }
+.webhooks .card p { color: inherit; }
+.webhook-secret { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.webhook-secret code { font-size: 0.9375rem; overflow-wrap: anywhere; user-select: all; }
+.webhook-url { overflow-wrap: anywhere; }
+.webhook-alert { background: #fff4de; color: #8a5a00; border-radius: 8px; padding: 0.75rem 1rem; }
+.delivery-error { color: #a61b1b; font-size: 0.875rem; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .token-table { display: block; overflow-x: auto; } }
 
 /* Status page */
 .data-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); margin-bottom: 1.5rem; }
