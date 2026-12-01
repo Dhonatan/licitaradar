@@ -58,8 +58,13 @@ LicitaRadar handles all of that once, so users only see relevant, clean opportun
   tags, a sitemap of every open tender and a generated `robots.txt`.
 - **CSV export** of search results (up to 5,000 rows) and of the watchlist, ready for Excel
   in Portuguese (UTF-8 with BOM, `;`, decimal comma).
-- **JSON API v1** with bearer tokens, for integrations and the upcoming React portal
-  ([`docs/API.md`](docs/API.md)).
+- **Webhooks.** The new matches of each saved search can also go to your own system (CRM,
+  spreadsheet automation, bot) as a signed JSON `POST`, with retries, a delivery log, a test
+  button and protection against internal addresses ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)).
+- **JSON API v1** with bearer tokens, for integrations and the upcoming React portal:
+  tenders, saved searches (and the tenders already sent for each), watchlist, niches,
+  modalities and states ([`docs/API.md`](docs/API.md), OpenAPI 3.1 in
+  [`docs/openapi.yaml`](docs/openapi.yaml)).
 - **Built to run unattended.** Retries at three levels, an alert e-mail when the sync keeps
   failing, an admin status page (`/status`, also as JSON for uptime monitors) and a
   production Docker image smoke-tested in CI ([`docs/DEPLOY.md`](docs/DEPLOY.md)).
@@ -81,9 +86,11 @@ LicitaRadar handles all of that once, so users only see relevant, clean opportun
 | Public statistics | `/estatisticas` |
 | Sitemap (index) | `/sitemap.xml` |
 | Saved searches | `/saved_searches` |
+| Webhooks and their delivery log | `/webhooks` |
 | Watched tenders, notes and calendar link | `/minhas-licitacoes` |
 | Daily digest e-mail (preview) | `/rails/mailers/digest_mailer/daily` |
 | Deadline reminder e-mail (preview) | `/rails/mailers/reminder_mailer/deadlines` |
+| Webhook turned off e-mail (preview) | `/rails/mailers/webhook_mailer/disabled` |
 | Admin status | `/status` |
 
 ## Architecture
@@ -100,6 +107,7 @@ flowchart LR
     Matcher["SavedSearches::Matcher<br/>SavedSearches::Digest"]
     Web["Web UI<br/>(Hotwire)"]
     API["JSON API v1<br/>(bearer tokens)"]
+    Hooks["Webhooks<br/>(signed POST, retries)"]
     Status["/status"]
     Queue["Solid Queue<br/>recurring: sync 6/6 h, digest 07:00,<br/>deadline reminders 07:30"]
   end
@@ -115,6 +123,8 @@ flowchart LR
   Search --> DB
   Matcher --> Search
   Matcher -->|"daily digest, admin alerts"| SMTP
+  Matcher -->|"saved_search.matches"| Hooks
+  Hooks -->|"HTTPS"| Receivers(["Users' systems<br/>(CRM, bots)"])
   Web --> Search
   API --> Search
   Status --> DB
@@ -125,9 +135,10 @@ flowchart LR
 
 ## Status
 
-✅ **Phase 1 (core product) done — v0.1.0, Nov 22, 2026.** Next: the React portal
-(Phase 2). See [`ROADMAP.md`](ROADMAP.md), [`CHANGELOG.md`](CHANGELOG.md) and the sprint
-log and report in [`docs/sprint/`](docs/sprint).
+✅ **v0.2.0, Nov 29, 2026** — core product (sprint 1) plus launch readiness, documents
+and items, watchlist, public pages, webhooks and a complete API v1 (sprint 2). Next: the
+first public deploy and the React portal (Phase 2). See [`ROADMAP.md`](ROADMAP.md),
+[`CHANGELOG.md`](CHANGELOG.md) and the sprint logs and reports in [`docs/sprint/`](docs/sprint).
 
 | Area | State |
 | --- | --- |
@@ -142,7 +153,8 @@ log and report in [`docs/sprint/`](docs/sprint).
 | Daily e-mail alerts (one digest per user, unsubscribe links) | ✅ done, tested |
 | Watchlist, private notes, deadline reminders, calendar feed, CSV export | ✅ done, tested |
 | Public agency, state and niche pages, statistics, SEO (sitemap, canonical, Open Graph) | ✅ done, tested |
-| JSON API v1 with bearer tokens ([`docs/API.md`](docs/API.md)) | ✅ done, tested |
+| Webhooks with signatures, retries, delivery log and SSRF protection ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)) | ✅ done, tested |
+| JSON API v1 with bearer tokens ([`docs/API.md`](docs/API.md), [`docs/openapi.yaml`](docs/openapi.yaml)) | ✅ done, tested |
 | Production Docker image + deploy guide ([`docs/DEPLOY.md`](docs/DEPLOY.md)) | ✅ done, smoke-tested in CI |
 | React portal | 🗓️ planned (Phase 2) |
 
@@ -197,8 +209,11 @@ bin/jobs
 
 Preview the daily digest e-mail at http://localhost:3000/rails/mailers/digest_mailer/daily.
 
-The JSON API (`/api/v1`) is documented in [`docs/API.md`](docs/API.md); create a token
-while signed in at http://localhost:3000/api_tokens.
+The JSON API (`/api/v1`) is documented in [`docs/API.md`](docs/API.md) and
+[`docs/openapi.yaml`](docs/openapi.yaml); create a token while signed in at
+http://localhost:3000/api_tokens. Webhooks are set up at http://localhost:3000/webhooks
+(they only accept public https URLs — use a tunnel to test locally, see
+[`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)).
 
 ## Deploying
 
@@ -225,6 +240,7 @@ bin/brakeman            # security scan
 
 ```
 lib/pncp/            PNCP API clients (consultation + integration), normalizers, PII scrubber (no Rails)
+lib/webhooks/        webhook signatures, SSRF address guard and HTTP sender (no Rails)
 app/                 Rails app (models, jobs, controllers, views)
 app/services/        Tenders::Sync (PNCP → database), Tenders::FetchDetails (documents and
                      items of one tender) and Tenders::Search (query object)
@@ -232,6 +248,7 @@ app/services/saved_searches/  SavedSearches::Matcher (what a saved search should
                      and SavedSearches::Digest (one user's daily e-mail)
 app/services/watches/  Watches::DeadlineReminder (one user's reminder e-mail) and
                      Watches::Calendar (iCalendar feed); Tenders::CsvExport (CSV downloads)
+app/services/webhooks/  Webhooks::Dispatcher and Webhooks::Events (webhook deliveries)
 app/controllers/api/ JSON API v1 (serializers in app/serializers/api/)
 config/recurring.yml recurring jobs (Solid Queue)
 config/locales/      Portuguese UI messages (English fallback)
@@ -239,8 +256,8 @@ config/niches.yml    niche presets (keywords per line of business)
 public/              static error pages (404, 422, 500, ...) in Portuguese
 test/lib/            tests for lib/ — run with bin/test-lib
 test/                Rails tests
-docs/                API, deploy guide, development guide, performance notes
-docs/sprint/         day-by-day plan, log and final report of the bootstrap sprint
+docs/                API (+ OpenAPI spec), webhooks, deploy guide, development guide, performance notes
+docs/sprint/         day-by-day plan, log and reports of the sprints
 Dockerfile           production image (bin/docker-entrypoint prepares the database)
 ```
 
@@ -253,6 +270,8 @@ Dockerfile           production image (bin/docker-entrypoint prepares the databa
   requests are rate limited.
 - API tokens are stored only as SHA-256 hashes and shown once; every digest e-mail has
   unsubscribe links (and one-click `List-Unsubscribe` headers) that work without a login.
+- Webhooks only call public https addresses (checked again before every request, no
+  redirects) and every request is signed, so receivers can reject forged ones.
 - The repository contains **only fictional sample data** (see `test/fixtures`).
 
 ## Contributing

@@ -23,21 +23,38 @@ Work is organized in phases. Phase 1 is a one-week bootstrap sprint (day-by-day 
 Released as **v0.1.0** ([`CHANGELOG.md`](CHANGELOG.md)); sprint report in
 [`docs/sprint/REPORT.md`](docs/sprint/REPORT.md).
 
+## Sprint 2 — Launch readiness and engagement (Nov 25–29, 2026)
+
+- [x] E-mail confirmation before the first digest ([#2](https://github.com/Dhonatan/licitaradar/issues/2))
+- [x] Error reporting service ([#6](https://github.com/Dhonatan/licitaradar/issues/6))
+- [x] Archive tenders closed for a long time ([#4](https://github.com/Dhonatan/licitaradar/issues/4))
+- [x] Tender documents and items from the PNCP, searchable items
+- [x] Watchlist, deadline reminders, private notes, calendar feed, CSV export
+- [x] Public agency, state and niche pages, statistics, SEO (sitemap, canonical, Open Graph)
+- [x] Webhooks for saved search alerts ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md))
+- [x] API v1 completion: `PATCH` saved searches, sent tenders per search, niches,
+      modalities and states ([#3](https://github.com/Dhonatan/licitaradar/issues/3)), OpenAPI 3.1 spec
+
+Released as **v0.2.0**; report in [`docs/sprint/REPORT-2.md`](docs/sprint/REPORT-2.md).
+
 ## Before a public launch
 
-- [ ] E-mail confirmation before the first digest ([#2](https://github.com/Dhonatan/licitaradar/issues/2))
 - [ ] First deploy with real configuration, live sync check, screenshots ([#7](https://github.com/Dhonatan/licitaradar/issues/7))
-- [ ] Error reporting service ([#6](https://github.com/Dhonatan/licitaradar/issues/6))
 - [ ] Shared cache store for rate limits with more than one web container ([#5](https://github.com/Dhonatan/licitaradar/issues/5))
+- [ ] Check against the real PNCP: documents/items endpoints, sync volumes
 
 ## Phase 2 — React portal ([#1](https://github.com/Dhonatan/licitaradar/issues/1))
 
-- [ ] React + TypeScript single-page portal consuming the JSON API
-- [ ] API additions for the portal: `PATCH` saved searches, niches and modalities lists,
-      browser-safe authentication, CORS if on another origin ([#3](https://github.com/Dhonatan/licitaradar/issues/3))
-- [ ] Dashboard: open opportunities, deadlines calendar, saved searches
-- [ ] Tender detail with documents list (PNCP `/arquivos` endpoint)
+- [ ] React + TypeScript single-page portal consuming the JSON API (typed client generated
+      from [`docs/openapi.yaml`](docs/openapi.yaml))
+- [ ] Browser-safe authentication for the portal (session or short-lived tokens instead of
+      personal API tokens), CORS if served from another origin
+- [x] API additions for the portal: `PATCH` saved searches, niches, modalities and states
+      lists ([#3](https://github.com/Dhonatan/licitaradar/issues/3))
+- [ ] Dashboard: open opportunities, deadlines calendar, saved searches, watchlist
+- [x] Tender detail with documents list (PNCP `/arquivos` endpoint) — in the API since v0.2.0
 - [ ] Shareable filtered views for consultants and their clients
+- [ ] Manage webhooks and API tokens through the API
 
 ## Phase 3 — Deeper data
 
@@ -55,7 +72,9 @@ Released as **v0.1.0** ([`CHANGELOG.md`](CHANGELOG.md)); sprint report in
 
 ## Ideas / backlog
 
-- Archive or purge tenders closed for a long time ([#4](https://github.com/Dhonatan/licitaradar/issues/4))
-- Webhooks for alerts, CSV/Excel export, public stats page, i18n of the UI (pt-BR first,
-  English and Spanish later) ([#8](https://github.com/Dhonatan/licitaradar/issues/8))
-- API v1: list the tenders already e-mailed for a search ([#3](https://github.com/Dhonatan/licitaradar/issues/3))
+- i18n of the UI (pt-BR first, English and Spanish later)
+- Background prefetch of documents and items of open tenders (complete item search)
+- Encrypt webhook secrets at rest (Active Record encryption); webhooks without the e-mail
+  digest; more events (deadline reminders, watched tender changed)
+- Agency filter in the search and the API; hand-written intros for landing pages
+- Open Graph image for link previews

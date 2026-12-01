@@ -6,8 +6,49 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
-Next: the React portal (Phase 2, [#1](https://github.com/Dhonatan/licitaradar/issues/1)).
-Open work is tracked in the [issues](https://github.com/Dhonatan/licitaradar/issues).
+Next: the first public deploy ([#7](https://github.com/Dhonatan/licitaradar/issues/7)) and the
+React portal (Phase 2, [#1](https://github.com/Dhonatan/licitaradar/issues/1)). Open work is
+tracked in the [issues](https://github.com/Dhonatan/licitaradar/issues).
+
+## 0.2.0 — 2026-11-29
+
+Launch readiness and features that bring users back, built in sprint 2
+([plan](docs/sprint/PLAN.md), [log](docs/sprint/LOG.md), [report](docs/sprint/REPORT-2.md)).
+
+### Added
+
+- **E-mail confirmation** on sign-up and on e-mail changes ("Minha conta" page, resend
+  page, banner); digests and reminders only go to confirmed addresses.
+- **Error reporting**: every `Rails.error` report is logged with context and forwarded to
+  Sentry when `SENTRY_DSN` is set.
+- **Archiving**: tenders closed more than 180 days ago are deleted every week, except the
+  ones referenced by alerts sent or watchlists.
+- **Tender documents and items** from the PNCP integration API (`Pncp::IntegrationClient`),
+  fetched on demand in the background and shown on the tender page; item descriptions are
+  searchable; `documents`/`items` in `GET /api/v1/tenders/:id`.
+- **Watchlist** ("Minhas licitações", "Acompanhar" button), **deadline reminders** by
+  e-mail (1, 3 or 7 days before, again when the deadline moves), **private notes**,
+  **calendar feed** (secret `.ics` URL) and **CSV export** of results and of the watchlist.
+- **Public pages**: agencies (`/orgaos/:cnpj`), states (`/licitacoes/pe`), niches
+  (`/nichos/eventos`), statistics (`/estatisticas`); friendly tender URLs
+  (`/licitacoes/:id-slug`); titles, descriptions, canonical URLs, Open Graph tags, sitemap
+  index and a generated `robots.txt`.
+- **Webhooks** ([`docs/WEBHOOKS.md`](docs/WEBHOOKS.md)): up to 5 https endpoints per account
+  receive a signed (HMAC-SHA256 + timestamp) `saved_search.matches` event with the digest's
+  new matches; retries with backoff over about 8.5 hours, delivery log, test event, new
+  secret, automatic turn-off (with an e-mail) after 5 failed deliveries in a row, and
+  protection against private/loopback addresses (SSRF), checked on every delivery.
+- **API v1**: `PATCH`/`PUT /api/v1/saved_searches/:id`,
+  `GET /api/v1/saved_searches/:id/notifications`, `GET /api/v1/niches`,
+  `GET /api/v1/modalities`, `GET /api/v1/states`, `GET/POST/DELETE /api/v1/watches`.
+- **OpenAPI 3.1** description of the whole API ([`docs/openapi.yaml`](docs/openapi.yaml)),
+  with a test that keeps it in sync with the routes.
+
+### Changed
+
+- The search moved to `/licitacoes` and tender pages to `/licitacoes/:id-slug`; every old
+  `/tenders...` URL redirects permanently.
+- Home page counters are cached for 5 minutes.
 
 ## 0.1.0 — 2026-11-22
 
