@@ -36,9 +36,10 @@ class Webhooks::HttpSenderTest < Minitest::Test
         head = +""
         head << client.readpartial(4096) until head.include?("\r\n\r\n")
         length = head[/content-length: (\d+)/i, 1].to_i
-        body = head.split("\r\n\r\n", 2).last
+        headers, body = head.split("\r\n\r\n", 2)
+        # The body may come in later packets than the headers.
         body << client.readpartial(4096) while body.bytesize < length
-        @request_text = head
+        @request_text = "#{headers}\r\n\r\n#{body}"
         @responder.call(client)
       rescue IOError, SystemCallError
         nil
