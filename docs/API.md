@@ -1,8 +1,9 @@
 # LicitaRadar API v1
 
 JSON API over the same data as the website: search the tenders that are open for
-proposals, manage your saved searches (whose new matches arrive in the daily e-mail) and
-the tenders you watch.
+proposals, manage your saved searches (whose new matches arrive in the daily e-mail and,
+if you set them up, in your [webhooks](WEBHOOKS.md)) and the tenders you watch.
+The machine-readable description is [`docs/openapi.yaml`](openapi.yaml) (OpenAPI 3.1).
 It is the base for the future React portal and for integrations (CRMs, spreadsheets, bots).
 
 - Base URL: `https://<your-host>/api/v1` (locally `http://localhost:3000/api/v1`)
@@ -41,7 +42,7 @@ Errors always have the same shape:
 
 | Status | `code` | When |
 | --- | --- | --- |
-| 400 | `bad_request` | Invalid JSON or missing `saved_search` object |
+| 400 | `bad_request` | Invalid JSON or missing `saved_search` / `watch` object |
 | 401 | `unauthorized` | Missing or invalid token |
 | 404 | `not_found` | Unknown id, or a saved search of another account |
 | 422 | `invalid` | Validation failed; `details` lists the messages per field |
@@ -277,6 +278,43 @@ Validation errors return `422`:
 }
 ```
 
+### `PATCH /api/v1/saved_searches/:id`
+
+Changes only the attributes in the body (`PUT` is accepted too and behaves the same).
+Same `saved_search` object and names as `POST`; send `null` to clear a criterion (at least
+one criterion must remain).
+
+```bash
+curl -X PATCH http://localhost:3000/api/v1/saved_searches/7 \
+  -H "Authorization: Bearer $LR_TOKEN" -H "Content-Type: application/json" \
+  -d '{ "saved_search": { "states": ["PE", "PB", "RN"], "notify_daily": false } }'
+```
+
+`200 OK` with the updated saved search in `data`; `422` (`invalid`, same `details` as
+`POST`) when the result is not valid — nothing is changed then.
+
+### `GET /api/v1/saved_searches/:id/notifications`
+
+The tenders already sent for the search by the daily digest (and its webhooks), most
+recently sent first, paginated with `page` and `per_page` (1–100, default 25). Tenders
+keep appearing after they close (`open_for_proposals: false`).
+
+```bash
+curl -H "Authorization: Bearer $LR_TOKEN" "http://localhost:3000/api/v1/saved_searches/7/notifications?per_page=10"
+```
+
+```json
+{
+  "data": [
+    {
+      "sent_at": "2026-11-29T07:00:04-03:00",
+      "tender": { "id": 42, "object": "Contratação de serviço de buffet para eventos institucionais", "...": "same fields as GET /api/v1/tenders" }
+    }
+  ],
+  "meta": { "page": 1, "per_page": 10, "total_count": 1, "total_pages": 1, "next_page": null, "previous_page": null }
+}
+```
+
 ### `DELETE /api/v1/saved_searches/:id`
 
 ```bash
@@ -348,9 +386,65 @@ curl -X DELETE -H "Authorization: Bearer $LR_TOKEN" http://localhost:3000/api/v1
 
 `204 No Content`.
 
+## Reference lists
+
+Values accepted by the filters, for building search forms. Not paginated.
+
+### `GET /api/v1/niches`
+
+The niche presets accepted by `niche`, in the website's order.
+
+```json
+{
+  "data": [
+    {
+      "slug": "eventos",
+      "name": "Eventos",
+      "description": "Organização e produção de eventos, cerimonial, estrutura, som e buffet.",
+      "links": {
+        "tenders": "http://localhost:3000/api/v1/tenders?niche=eventos",
+        "page": "http://localhost:3000/nichos/eventos"
+      }
+    }
+  ]
+}
+```
+
+### `GET /api/v1/modalities`
+
+Every PNCP procurement modality (ids accepted by `modality_ids`). Only the `competitive`
+ones (where suppliers send proposals) are synced, so only they have tenders and a
+`links.tenders`.
+
+```json
+{
+  "data": [
+    { "id": 1, "name": "Leilão - Eletrônico", "competitive": false, "links": { "tenders": null } },
+    { "id": 6, "name": "Pregão - Eletrônico", "competitive": true, "links": { "tenders": "http://localhost:3000/api/v1/tenders?modality_ids=6" } }
+  ]
+}
+```
+
+### `GET /api/v1/states`
+
+The 27 UFs accepted by `states`.
+
+```json
+{
+  "data": [
+    {
+      "code": "PE",
+      "name": "Pernambuco",
+      "links": { "tenders": "http://localhost:3000/api/v1/tenders?states=PE", "page": "http://localhost:3000/licitacoes/pe" }
+    }
+  ]
+}
+```
+
 ---
 
 ## Not in v1 yet
 
-Updating a saved search (`PATCH`), listing the tenders already e-mailed for a search, and
-creating tokens through the API (tokens are managed on the website). See `ROADMAP.md`.
+Creating tokens through the API (tokens are managed on the website), managing webhooks
+through the API (they are managed on `/webhooks`), and OAuth for third-party apps. See
+`ROADMAP.md`.

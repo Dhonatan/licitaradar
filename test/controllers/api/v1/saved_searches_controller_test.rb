@@ -19,8 +19,13 @@ module Api
         assert_response :unauthorized
         delete api_v1_saved_search_path(saved_search)
         assert_response :unauthorized
+        patch api_v1_saved_search_path(saved_search), params: { saved_search: { q: "palco" } }, as: :json
+        assert_response :unauthorized
+        get notifications_api_v1_saved_search_path(saved_search)
+        assert_response :unauthorized
 
         assert_equal 1, SavedSearch.count
+        assert_equal "buffet", saved_search.reload.query
       end
 
       test "index lists only the token owner's searches" do
@@ -106,7 +111,7 @@ module Api
         assert_equal 0, SavedSearch.count
       end
 
-  test "create ignores attributes that are not criteria" do
+      test "create ignores attributes that are not criteria" do
         other_user = create_user
 
         post api_v1_saved_searches_path, headers: @headers, as: :json,
@@ -141,6 +146,101 @@ module Api
         assert_response :no_content
         assert_not SavedSearch.exists?(mine.id)
         assert SavedSearch.exists?(others.id)
+      end
+
+      test "update changes only the attributes it gets" do
+        saved_search = @user.saved_searches.create!(name: "Buffet", query: "buffet", states: %w[ PE ], max_value: "50000")
+
+        patch api_v1_saved_search_path(saved_search), headers: @headers, as: :json,
+                                                      params: { saved_search: { states: %w[ PB rn ], notify_daily: false } }
+
+        assert_response :success
+        saved_search.reload
+        assert_equal [ "Buffet", "buffet", %w[ PB RN ], "50000", false, true ],
+                     [ saved_search.name, saved_search.query, saved_search.states, saved_search.max_value, saved_search.notify_daily, saved_search.active ]
+        assert_equal %w[ PB RN ], response.parsed_body.dig("data", "criteria", "states")
+        assert_equal false, response.parsed_body.dig("data", "notify_daily")
+
+        patch api_v1_saved_search_path(saved_search), headers: @headers, as: :json,
+                                                      params: { saved_search: { name: "Eventos", q: nil, niche: "eventos", active: false } }
+
+        assert_response :success
+        saved_search.reload
+        assert_equal [ "Eventos", nil, "eventos", %w[ PB RN ], false ],
+                     [ saved_search.name, saved_search.query, saved_search.niche_slug, saved_search.states, saved_search.active ]
+      end
+
+      test "update also answers to PUT" do
+        saved_search = @user.saved_searches.create!(query: "buffet")
+
+        put api_v1_saved_search_path(saved_search), headers: @headers, as: :json, params: { saved_search: { q: "palco" } }
+
+        assert_response :success
+        assert_equal "palco", saved_search.reload.query
+      end
+
+      test "update reports validation errors with the API's field names and keeps the search" do
+        saved_search = @user.saved_searches.create!(name: "Buffet", query: "buffet")
+
+        patch api_v1_saved_search_path(saved_search), headers: @headers, as: :json, params: { saved_search: { niche: "nao-existe" } }
+
+        assert_response :unprocessable_content
+        assert_equal({ "niche" => [ "não está incluído na lista" ] }, response.parsed_body.dig("error", "details"))
+
+        patch api_v1_saved_search_path(saved_search), headers: @headers, as: :json, params: { saved_search: { q: "" } }
+
+        assert_response :unprocessable_content
+        assert_equal "buffet", saved_search.reload.query
+        assert_nil saved_search.niche_slug
+      end
+
+      test "update of another user's search is not found, and a missing body is a bad request" do
+        others = create_user.saved_searches.create!(query: "pneus")
+        mine = @user.saved_searches.create!(query: "buffet")
+
+        patch api_v1_saved_search_path(others), headers: @headers, as: :json, params: { saved_search: { q: "palco" } }
+        assert_response :not_found
+        assert_equal "pneus", others.reload.query
+
+        patch api_v1_saved_search_path(mine), headers: @headers, as: :json, params: { q: "palco" }
+        assert_response :bad_request
+      end
+
+      test "notifications lists the tenders already sent for the search, most recent first" do
+        saved_search = @user.saved_searches.create!(query: "buffet")
+        older = create_open_tender(object_description: "Serviço de buffet")
+        newer = create_open_tender(object_description: "Buffet para formatura")
+        closed = create_open_tender(object_description: "Buffet encerrado", proposals_close_at: 2.days.ago)
+        Notification.record!(saved_search, [ older ], sent_at: 3.days.ago)
+        Notification.record!(saved_search, [ newer, closed ], sent_at: 1.day.ago)
+        Notification.record!(@user.saved_searches.create!(query: "palco"), [ older ], sent_at: 1.hour.ago)
+
+        get notifications_api_v1_saved_search_path(saved_search), headers: @headers
+
+        assert_response :success
+        data = response.parsed_body["data"]
+        assert_equal [ closed.id, newer.id, older.id ], data.map { |row| row.dig("tender", "id") }
+        assert data.first["sent_at"].present?
+        assert_equal "Serviço de buffet", data.last.dig("tender", "object")
+        assert_equal false, data.find { |row| row.dig("tender", "id") == closed.id }.dig("tender", "open_for_proposals")
+        assert_equal({ "page" => 1, "per_page" => 25, "total_count" => 3, "total_pages" => 1, "next_page" => nil, "previous_page" => nil },
+                     response.parsed_body["meta"])
+      end
+
+      test "notifications are paginated and only for the token owner's searches" do
+        saved_search = @user.saved_searches.create!(query: "buffet")
+        tenders = Array.new(3) { |index| create_open_tender(object_description: "Buffet #{index}") }
+        tenders.each_with_index { |tender, index| Notification.record!(saved_search, [ tender ], sent_at: index.days.ago) }
+
+        get notifications_api_v1_saved_search_path(saved_search, per_page: 2, page: 2), headers: @headers
+
+        assert_response :success
+        assert_equal [ tenders.last.id ], response.parsed_body["data"].map { |row| row.dig("tender", "id") }
+        assert_equal({ "page" => 2, "per_page" => 2, "total_count" => 3, "total_pages" => 2, "next_page" => nil, "previous_page" => 1 },
+                     response.parsed_body["meta"])
+
+        get notifications_api_v1_saved_search_path(create_user.saved_searches.create!(query: "pneus")), headers: @headers
+        assert_response :not_found
       end
     end
   end
